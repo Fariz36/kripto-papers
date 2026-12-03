@@ -71,3 +71,10 @@ def test_paths_accept_default_subdir(tmp_path):
     local_state, login_db = chromium._paths(default)
     assert local_state == user_data / "Local State"
     assert login_db == default / "Login Data"
+
+
+def test_recover_refuses_non_canary_profile(tmp_path):
+    profile = _make_profile(tmp_path, [b"v10" + bytes(40)])
+    result = chromium.recover(profile, {"canary01": "expected"})
+    assert result["error"] == "profile_not_canary"
+    assert result["missing_canaries"] == 1

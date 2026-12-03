@@ -214,8 +214,23 @@ def recover(profile: Path, canary: dict[str, str]) -> dict:
         return result
 
     try:
-        key = load_dpapi_key(profile)
         rows = read_logins(Path(protection.login_db))
+    except ChromiumError as exc:
+        result["error"] = "read_failed"
+        result["detail"] = str(exc)
+        result["all_s"] = round(time.perf_counter() - started, 6)
+        return result
+
+    present = {row.username for row in rows}
+    missing = set(canary) - present
+    if missing:
+        result["error"] = "profile_not_canary"
+        result["missing_canaries"] = len(missing)
+        result["all_s"] = round(time.perf_counter() - started, 6)
+        return result
+
+    try:
+        key = load_dpapi_key(profile)
     except (ChromiumError, dpapi.DpapiError) as exc:
         result["error"] = "key_unwrap_failed" if isinstance(exc, dpapi.DpapiError) else "read_failed"
         result["detail"] = str(exc)

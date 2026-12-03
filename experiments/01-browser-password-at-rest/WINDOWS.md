@@ -310,5 +310,6 @@ and write a note in the repository.
 | `NSS_Init failed` | Firefox is running, or the profile path is wrong | Close Firefox, check `logins.json` and `key4.db` |
 | `nss3.dll not found` | Firefox is not in the default path | Set `FIREFOX_DIR` to the Firefox install directory |
 | `database is locked` | Chrome or Firefox is still running | Close the browser and retry |
+| `profile_not_canary` | The profile does not contain all 20 canary usernames | Use the dedicated canary profile, not a real profile |
 | `CryptUnprotectData failed` | The profile was created by another Windows user or another machine | Recreate the profile as `pwtest` on this machine |
 | `PermissionError` from pytest | The default Windows temp folder is restricted | Run `pytest --basetemp=.pytest-tmp` |

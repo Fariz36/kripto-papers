@@ -15,6 +15,7 @@ This folder contains a defensive measurement harness for a course paper.
 - It does not bypass App-Bound Encryption.
 - It does not open a network socket.
 - It does not read a profile outside `$VAULT_PROBE_ROOT`.
+- It refuses a Chromium profile that does not contain the full canary set.
 - It does not contain real credentials.
 
 ## Allowed use
