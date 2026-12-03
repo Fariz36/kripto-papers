@@ -199,6 +199,7 @@ def recover(profile: Path, canary: dict[str, str]) -> dict:
         "v20_rows": protection.v20_rows,
         "prefix_counts": protection.prefix_counts,
         "matched_usernames": [],
+        "rows": [],
     }
 
     if protection.scheme == "abe":
@@ -240,7 +241,7 @@ def recover(profile: Path, canary: dict[str, str]) -> dict:
         result["all_s"] = round(time.perf_counter() - started, 6)
         return result
 
-    recovered: dict[str, str] = {}
+    display_rows: list[dict] = []
     for row in rows:
         try:
             if row.prefix == "v10":
@@ -251,15 +252,24 @@ def recover(profile: Path, canary: dict[str, str]) -> dict:
                 continue
         except (ChromiumError, dpapi.DpapiError):
             continue
-        recovered[row.username] = password
-        if result["first_s"] is None and canary.get(row.username) == password:
+        matched = canary.get(row.username) == password
+        display_rows.append(
+            {
+                "username": row.username,
+                "origin_url": row.origin,
+                "password_prefix": password[:4],
+                "matched": matched,
+            }
+        )
+        if result["first_s"] is None and matched:
             result["first_s"] = round(time.perf_counter() - started, 6)
 
-    matched = sorted(
-        user for user, password in recovered.items() if canary.get(user) == password
+    display_rows.sort(key=lambda item: item["username"])
+    result["rows"] = display_rows
+    result["success"] = sum(1 for item in display_rows if item["matched"])
+    result["matched_usernames"] = sorted(
+        item["username"] for item in display_rows if item["matched"]
     )
-    result["success"] = len(matched)
-    result["matched_usernames"] = matched
     result["all_s"] = round(time.perf_counter() - started, 6)
     return result
 

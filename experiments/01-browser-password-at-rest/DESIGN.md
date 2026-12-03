@@ -132,6 +132,8 @@ compares in memory and writes only the match count.
 - `bytes_read`: total size of those files.
 - `error`: `blocked_by_abe`, `blocked_by_primary_password`, or a code.
 - `browser_version`, `os_build`, `policy_state`, `run`, `timestamp`.
+- `rows`: for each decrypted row, the username, origin URL, first four
+  password characters, and a match boolean. Full passwords are never written.
 
 Report the median and the range over five runs. Do not report a p-value. The
 sample is a case study, not a population estimate.

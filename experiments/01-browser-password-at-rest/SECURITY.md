@@ -22,7 +22,8 @@ username, a URL, or a password.
 - It does not open a network socket.
 - It does not read a profile outside `$VAULT_PROBE_ROOT`.
 - It refuses a Chromium profile that does not contain exactly the canary set.
-- It does not contain real credentials.
+- It does not write full passwords. A result records canary usernames, canary
+  URLs, the first four canary password characters, and a match boolean.
 
 ## Allowed use
 

@@ -71,8 +71,9 @@ On Windows, use `.venv\Scripts\python.exe` instead of `python`.
 | `firefox-no-pp` | Firefox | no Primary Password | 20/20 |
 | `firefox-pp` | Firefox | Primary Password | 0/20, `blocked_by_primary_password` |
 
-Five runs per cell. The result files contain counts and timings, not recovered
-passwords.
+Five runs per cell. A result file contains counts, timings, and one row per
+canary with its username, URL, first four password characters, and a match
+boolean. It never contains a full password.
 
 ## Safety
 

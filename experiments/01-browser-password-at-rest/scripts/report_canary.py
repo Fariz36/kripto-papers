@@ -29,7 +29,7 @@ def main() -> int:
         "--canary",
         type=Path,
         default=ROOT / "data" / "canary.json",
-        help="canary list (default: data/canary.json)",
+        help="canary list for old result files (default: data/canary.json)",
     )
     parser.add_argument("--profile", default="edge-canary-off")
     parser.add_argument("--limit", type=int, default=20)
@@ -43,11 +43,15 @@ def main() -> int:
     args = parser.parse_args()
 
     result = json.loads(args.result.read_text(encoding="utf-8"))
-    payload = json.loads(args.canary.read_text(encoding="utf-8"))
-    rows = payload.get("credentials", [])
+    result_rows = result.get("rows")
+    if isinstance(result_rows, list):
+        canary_rows = []
+    else:
+        payload = json.loads(args.canary.read_text(encoding="utf-8"))
+        result_rows = result.get("rows")
     success = int(result.get("success", 0))
-    total = int(result.get("total", len(rows)))
-    full = success == total == len(rows)
+    total = int(result.get("total", len(canary_rows)))
+    full = success == total == len(canary_rows)
     matched = result.get("matched_usernames")
     matched_set = set(matched) if isinstance(matched, list) else None
 
@@ -65,34 +69,47 @@ def main() -> int:
     print("  ".join(h.ljust(w) for h, w in zip(headers, widths)))
     print("  ".join("-" * w for w in widths))
 
-    shown = rows if args.all else rows[: max(0, args.limit)]
-    for index, row in enumerate(shown, start=1):
-        if matched_set is None:
-            status = "RECOVERED" if full else "SEE SUMMARY"
-        else:
-            status = "RECOVERED" if row.get("username", "") in matched_set else "NOT RECOVERED"
-        password = row.get("password", "")
-        shown_password = (
-            password[: max(0, args.reveal_prefix)]
-            + "*" * max(0, len(password) - max(0, args.reveal_prefix))
-            if password
-            else "(empty)"
-        )
-        values = (
-            str(index),
-            status,
-            row.get("username", ""),
-            host(row.get("url", "")),
-            shown_password,
-        )
-        print("  ".join(v.ljust(w) for v, w in zip(values, widths)))
+    if isinstance(result_rows, list):
+        shown = result_rows if args.all else result_rows[: max(0, args.limit)]
+        for index, row in enumerate(shown, start=1):
+            status = "RECOVERED" if row.get("matched") else "NOT RECOVERED"
+            prefix = row.get("password_prefix", "")
+            shown_password = prefix + "*" * max(0, 20 - len(prefix)) if prefix else "(empty)"
+            values = (
+                str(index),
+                status,
+                row.get("username", ""),
+                host(row.get("origin_url", "")),
+                shown_password,
+            )
+            print("  ".join(v.ljust(w) for v, w in zip(values, widths)))
+        source = "All columns come from the recovery result."
+    else:
+        shown = canary_rows if args.all else canary_rows[: max(0, args.limit)]
+        for index, row in enumerate(shown, start=1):
+            if matched_set is None:
+                status = "RECOVERED" if full else "SEE SUMMARY"
+            else:
+                status = "RECOVERED" if row.get("username", "") in matched_set else "NOT RECOVERED"
+            password = row.get("password", "")
+            shown_password = (
+                password[: max(0, args.reveal_prefix)]
+                + "*" * max(0, len(password) - max(0, args.reveal_prefix))
+                if password
+                else "(empty)"
+            )
+            values = (
+                str(index),
+                status,
+                row.get("username", ""),
+                host(row.get("url", "")),
+                shown_password,
+            )
+            print("  ".join(v.ljust(w) for v, w in zip(values, widths)))
+        source = "Old result format: rows and passwords come from the canary list."
 
     print()
-    if matched_set is None:
-        print("Per-row status is unavailable; the result has only totals.")
-    else:
-        print("Row status comes from the recovery result.")
-    print("URL and password columns come from the canary list.")
+    print(source)
     print(
         f"Canary data only. Passwords show the first "
         f"{max(0, args.reveal_prefix)} characters; the rest is masked."
