@@ -24,12 +24,8 @@ out of scope.
 \subsection{ABE On and Off}
 
 Comparing an old browser with a new one confounds the ABE change with every
-other change. Chrome has a policy that disables ABE on the same
-version:\footnote{The policy is
-\texttt{HKLM\textbackslash Software\textbackslash Policies\textbackslash
-Google\textbackslash Chrome\textbackslash
-ApplicationBoundEncryptionEnabled}. A value of 0 disables ABE. A value of 1
-or an unset value enables it.}
+other change. Chrome has an enterprise policy that disables ABE on the same
+version.\footnote{The experiment repository records the exact registry key.}
 \begin{quote}
 \texttt{ApplicationBoundEncryptionEnabled = 0}
 \end{quote}

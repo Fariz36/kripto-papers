@@ -34,6 +34,13 @@ time to the first credential, the time to all credentials, the bytes read, and
 the number of user prompts. A run that needs a user prompt is a failure for the
 automated adversary, and we report it separately.
 
+\subsection{Procedure}
+
+For each cell, we close the browser and run \texttt{inspect} on the profile.
+We then run \texttt{recover} five times. Each run starts a new process, opens
+only the canary profile, and writes one JSON record. The browser stays closed
+during recovery. We record the ABE policy before and after each cell.
+
 \subsection{Our Measurement: The File-Copy Path}
 
 Table~\ref{tab:recovery} reports the recovery matrix for T1.
