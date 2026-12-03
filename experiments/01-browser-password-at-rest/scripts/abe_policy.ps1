@@ -1,21 +1,33 @@
 <#
 .SYNOPSIS
-  Turn Chrome App-Bound Encryption on or off, or query the current state.
+  Turn App-Bound Encryption on or off for Edge, Brave, or Chrome.
 
 .DESCRIPTION
-  The policy is machine-wide. Setting it to off weakens Chrome for every user
-  on the machine. Restore it immediately after the ABE-off cell.
+  The policy is machine-wide. Setting it to off weakens the browser for every
+  user on the machine. Restore it immediately after the ABE-off cell.
+
+.PARAMETER Browser
+  edge, brave, or chrome. Default: edge.
 
 .PARAMETER State
   on, off, or query.
 #>
 param(
+    [ValidateSet("edge", "brave", "chrome")]
+    [string]$Browser = "edge",
+
     [ValidateSet("on", "off", "query")]
     [string]$State = "query"
 )
 
 $ErrorActionPreference = "Stop"
-$policyPath = "HKLM:\SOFTWARE\Policies\Google\Chrome"
+
+$paths = @{
+    edge   = "HKLM:\SOFTWARE\Policies\Microsoft\Edge"
+    brave  = "HKLM:\SOFTWARE\Policies\BraveSoftware\Brave"
+    chrome = "HKLM:\SOFTWARE\Policies\Google\Chrome"
+}
+$policyPath = $paths[$Browser]
 $policyName = "ApplicationBoundEncryptionEnabled"
 
 function Assert-Admin {
@@ -29,9 +41,9 @@ function Assert-Admin {
 function Show-State {
     $value = Get-ItemProperty -Path $policyPath -Name $policyName -ErrorAction SilentlyContinue
     if ($null -eq $value) {
-        Write-Host "ApplicationBoundEncryptionEnabled: not set (ABE on by default)"
+        Write-Host "$Browser ApplicationBoundEncryptionEnabled: not set (ABE on by default)"
     } else {
-        Write-Host "ApplicationBoundEncryptionEnabled: $($value.$policyName)"
+        Write-Host "$Browser ApplicationBoundEncryptionEnabled: $($value.$policyName)"
     }
 }
 
@@ -43,15 +55,15 @@ switch ($State) {
         Assert-Admin
         New-Item -Path $policyPath -Force | Out-Null
         New-ItemProperty -Path $policyPath -Name $policyName -Value 0 -PropertyType DWord -Force | Out-Null
-        Write-Host "ABE disabled for new Chrome data."
-        Write-Host "Restart Chrome and create a fresh profile."
+        Write-Host "$Browser ABE disabled for new data."
+        Write-Host "Restart $Browser and create a fresh profile."
         Show-State
     }
     "on" {
         Assert-Admin
         New-Item -Path $policyPath -Force | Out-Null
         New-ItemProperty -Path $policyPath -Name $policyName -Value 1 -PropertyType DWord -Force | Out-Null
-        Write-Host "ABE enabled. Restart Chrome."
+        Write-Host "$Browser ABE enabled. Restart $Browser."
         Show-State
     }
 }
