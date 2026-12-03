@@ -59,3 +59,14 @@ def test_read_logins_prefix(tmp_path):
     assert len(rows) == 1
     assert rows[0].prefix == "v20"
     assert rows[0].username == "canary00"
+
+
+def test_paths_accept_default_subdir(tmp_path):
+    user_data = tmp_path / "User Data"
+    default = user_data / "Default"
+    default.mkdir(parents=True)
+    (user_data / "Local State").write_text("{}", encoding="utf-8")
+    (default / "Login Data").write_bytes(b"")
+    local_state, login_db = chromium._paths(default)
+    assert local_state == user_data / "Local State"
+    assert login_db == default / "Login Data"

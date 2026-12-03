@@ -47,11 +47,25 @@ class LoginRow:
 
 
 def _paths(profile: Path) -> tuple[Path, Path]:
-    local_state = profile / "Local State"
-    candidates = [profile / "Default" / "Login Data"]
-    candidates.extend(sorted(profile.glob("*/Login Data")))
-    login_db = next((path for path in candidates if path.exists()), candidates[0])
-    return local_state, login_db
+    """Find ``Local State`` and ``Login Data`` for two common layouts.
+
+    A dedicated profile created with ``--user-data-dir`` keeps ``Local State``
+    at its root. An installed browser keeps ``Local State`` in ``User Data``
+    and the database in ``User Data/Default``. Accept either path.
+    """
+    roots = [profile]
+    if not (profile / "Local State").exists() and (profile.parent / "Local State").exists():
+        roots.insert(0, profile.parent)
+
+    for root in roots:
+        local_state = root / "Local State"
+        candidates = [root / "Default" / "Login Data"]
+        candidates.extend(sorted(root.glob("*/Login Data")))
+        login_db = next((path for path in candidates if path.exists()), candidates[0])
+        if local_state.exists() or login_db.exists():
+            return local_state, login_db
+
+    return profile / "Local State", profile / "Default" / "Login Data"
 
 
 def _read_state(profile: Path) -> tuple[dict, Path, Path]:
