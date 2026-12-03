@@ -14,6 +14,8 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
+ROOT = Path(__file__).resolve().parent.parent
+
 
 def host(url: str) -> str:
     parts = urlsplit(url or "")
@@ -23,7 +25,12 @@ def host(url: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Canary-only recovery report.")
     parser.add_argument("--result", type=Path, required=True)
-    parser.add_argument("--canary", type=Path, required=True)
+    parser.add_argument(
+        "--canary",
+        type=Path,
+        default=ROOT / "data" / "canary.json",
+        help="canary list (default: data/canary.json)",
+    )
     parser.add_argument("--profile", default="edge-canary-off")
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--all", action="store_true")
