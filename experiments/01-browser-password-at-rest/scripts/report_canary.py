@@ -27,6 +27,12 @@ def main() -> int:
     parser.add_argument("--profile", default="edge-canary-off")
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--all", action="store_true")
+    parser.add_argument(
+        "--reveal-prefix",
+        type=int,
+        default=4,
+        help="number of leading canary password characters to show (default: 4)",
+    )
     args = parser.parse_args()
 
     result = json.loads(args.result.read_text(encoding="utf-8"))
@@ -46,26 +52,36 @@ def main() -> int:
     print()
 
     headers = ("#", "RESULT", "USERNAME", "URL", "PASSWORD")
-    widths = (4, 11, 12, 24, 12)
+    widths = (4, 11, 12, 24, 22)
     print("  ".join(h.ljust(w) for h, w in zip(headers, widths)))
     print("  ".join("-" * w for w in widths))
 
     shown = rows if args.all else rows[: max(0, args.limit)]
     for index, row in enumerate(shown, start=1):
         status = "RECOVERED" if full else "SEE SUMMARY"
+        password = row.get("password", "")
+        shown_password = (
+            password[: max(0, args.reveal_prefix)]
+            + "*" * max(0, len(password) - max(0, args.reveal_prefix))
+            if password
+            else "(empty)"
+        )
         values = (
             str(index),
             status,
             row.get("username", ""),
             host(row.get("url", "")),
-            "********",
+            shown_password,
         )
         print("  ".join(v.ljust(w) for v, w in zip(values, widths)))
 
     print()
     if not full:
         print("Per-row status is shown only for a full canary run.")
-    print("Canary data only. Passwords are fully masked.")
+    print(
+        f"Canary data only. Passwords show the first "
+        f"{max(0, args.reveal_prefix)} characters; the rest is masked."
+    )
     return 0
 
 
