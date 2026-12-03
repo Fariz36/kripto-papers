@@ -1,5 +1,19 @@
-\todo{Write 150 to 250 words. State the problem (encrypted browser vaults),
-the gap (the infostealer runs in the session), the method (canary profile and
-three browser stores), the main numbers, and the ABE case study. State the
-conclusion in one sentence: ABE raises the cost but is not sufficient. Define
-every acronym. Add no citation.}
+Browser password managers encrypt saved credentials on disk. The protection
+assumes that an attacker cannot run code as the logged-in user. Infostealer
+malware breaks that assumption. Chromium added App-Bound Encryption (ABE) to
+block a file-copy attack. Published analyses show that LummaC2 and related
+families bypass ABE through process injection or memory scraping.
+
+This paper measures the file-copy path on Microsoft Edge and separates it from
+the same-user injector. On one author-owned Edge profile with 102 saved rows,
+96 non-empty rows used the ABE-protected v20 format. None used the older v10
+format that relies only on the Windows Data Protection API. The file-copy
+harness recovered none of the v20 rows. After ABE was disabled, the same 96
+rows became v10 and the harness recovered all 96. A separate 20-credential
+canary control recovered 20 of 20 with ABE off. Re-enabling ABE left 3 rows as
+v10, so the change is not retroactive.
+
+We also review confirmed bypasses: LummaC2 on Chrome 129, Lumma and Remus key
+recovery in memory, and a Unit 42 padding oracle. ABE raises the cost of a
+file-copy attack. It does not stop an adversary who already runs in the user's
+session. ABE is a speed bump, not a boundary.

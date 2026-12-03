@@ -1,0 +1,11 @@
+{
+  "scheme": "mixed",
+  "total": 102,
+  "recovered": 0,
+  "empty": 0,
+  "failed": 0,
+  "unsupported": 0,
+  "error": "blocked_by_abe",
+  "v10_rows": 3,
+  "v20_rows": 93
+}

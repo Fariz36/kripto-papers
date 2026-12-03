@@ -1,28 +1,169 @@
 {
   "scheme": "dpapi",
-  "success": 0,
+  "success": 20,
   "total": 20,
-  "first_s": null,
-  "all_s": 0.121906,
+  "first_s": 0.239006,
+  "all_s": 0.239359,
   "files_read": [
     "C:\\Fariz\\Tugas ITB\\KRIPTO\\paper\\experiments\\01-browser-password-at-rest\\profiles\\edge-canary-off\\Local State",
     "C:\\Fariz\\Tugas ITB\\KRIPTO\\paper\\experiments\\01-browser-password-at-rest\\profiles\\edge-canary-off\\Default\\Login Data"
   ],
-  "bytes_read": 178914,
-  "error": "profile_not_canary",
-  "v10_rows": 96,
+  "bytes_read": 82043,
+  "error": null,
+  "v10_rows": 20,
   "v20_rows": 0,
   "prefix_counts": {
-    "empty": 6,
-    "v10": 96
+    "v10": 20
   },
-  "missing_canaries": 20,
-  "extra_rows": 58,
+  "matched_usernames": [
+    "canary01",
+    "canary02",
+    "canary03",
+    "canary04",
+    "canary05",
+    "canary06",
+    "canary07",
+    "canary08",
+    "canary09",
+    "canary10",
+    "canary11",
+    "canary12",
+    "canary13",
+    "canary14",
+    "canary15",
+    "canary16",
+    "canary17",
+    "canary18",
+    "canary19",
+    "canary20"
+  ],
+  "rows": [
+    {
+      "username": "canary01",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "qfwN",
+      "matched": true
+    },
+    {
+      "username": "canary02",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": ")4^q",
+      "matched": true
+    },
+    {
+      "username": "canary03",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "QH1i",
+      "matched": true
+    },
+    {
+      "username": "canary04",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "1oka",
+      "matched": true
+    },
+    {
+      "username": "canary05",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "(qvQ",
+      "matched": true
+    },
+    {
+      "username": "canary06",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "#2@O",
+      "matched": true
+    },
+    {
+      "username": "canary07",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "=h#M",
+      "matched": true
+    },
+    {
+      "username": "canary08",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "+B(L",
+      "matched": true
+    },
+    {
+      "username": "canary09",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "NjO@",
+      "matched": true
+    },
+    {
+      "username": "canary10",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "1ibi",
+      "matched": true
+    },
+    {
+      "username": "canary11",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "P1U@",
+      "matched": true
+    },
+    {
+      "username": "canary12",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "l4&w",
+      "matched": true
+    },
+    {
+      "username": "canary13",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "Vv=0",
+      "matched": true
+    },
+    {
+      "username": "canary14",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "wjYg",
+      "matched": true
+    },
+    {
+      "username": "canary15",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "RZO=",
+      "matched": true
+    },
+    {
+      "username": "canary16",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "axm)",
+      "matched": true
+    },
+    {
+      "username": "canary17",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "wQ!2",
+      "matched": true
+    },
+    {
+      "username": "canary18",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "_!Ty",
+      "matched": true
+    },
+    {
+      "username": "canary19",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "@52B",
+      "matched": true
+    },
+    {
+      "username": "canary20",
+      "origin_url": "http://127.0.0.1:8000/",
+      "password_prefix": "QBvv",
+      "matched": true
+    }
+  ],
   "browser": "edge",
   "profile": "C:\\Fariz\\Tugas ITB\\KRIPTO\\paper\\experiments\\01-browser-password-at-rest\\profiles\\edge-canary-off",
   "canary": "C:\\Fariz\\Tugas ITB\\KRIPTO\\paper\\experiments\\01-browser-password-at-rest\\data\\canary.json",
-  "wall_s": 0.121948,
-  "timestamp": "2026-12-03T08:46:47.299607+00:00",
+  "wall_s": 0.239396,
+  "timestamp": "2026-12-03T09:52:05.217760+00:00",
   "python": "3.14.6",
   "platform": "Windows-11-10.0.26300-SP0"
 }

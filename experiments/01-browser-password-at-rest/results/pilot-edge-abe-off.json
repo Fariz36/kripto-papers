@@ -1,0 +1,11 @@
+{
+  "scheme": "dpapi",
+  "total": 102,
+  "recovered": 96,
+  "empty": 6,
+  "failed": 0,
+  "unsupported": 0,
+  "error": null,
+  "v10_rows": 96,
+  "v20_rows": 0
+}

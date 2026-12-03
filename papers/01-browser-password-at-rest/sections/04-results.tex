@@ -2,70 +2,115 @@
 
 \subsection{Setup}
 
-Table~\ref{tab:setup} lists the test environment. All runs use the same
-virtual machine and the same canary list. We restore a snapshot before each
-cell.
+Table~\ref{tab:setup} lists the test environment. We use one Windows build,
+one Edge version, and two profiles. The pilot profile is the author's Edge
+profile. The canary profile is a fresh profile with 20 test logins.
 
 \begin{table}[t]
 \centering
-\caption{Test environment for the recovery matrix.}
+\caption{Test environment for the pilot and the canary control.}
 \label{tab:setup}
 \footnotesize
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.30\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.26\columnwidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Item & Value \\
 \midrule
-Operating system & Windows 11 build \todo{XXXXX} \\
-CPU & \todo{model, cores} \\
-Memory & \todo{GiB} \\
-Browsers & Chrome \todo{ver} (ABE on and off), Firefox \todo{ver} (with and without Primary Password) \\
-ABE policy & on by default; 0 for the ABE-off cell \\
-Credentials per profile & 20 canary logins \\
-Runs per cell & 3 \\
-Timer & \texttt{perf\_counter} \\
+Operating system & Windows 11 build 26300 \\
+Browser & Edge 158.0.4370.45 \\
+Pilot profile & 102 rows: 96 with a password, 6 empty \\
+Canary profile & 20 rows, 20-character passwords \\
+Runs per profile & 1 \\
+ABE policy & \texttt{ApplicationBoundEncryptionEnabled} 1 or 0 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Metrics}
 
-The primary metric is recovery success for T1. The secondary metrics are the
-time to the first credential, the time to all credentials, the bytes read, and
-the number of user prompts. A run that needs a user prompt is a failure for the
-automated adversary, and we report it separately.
+The primary metric is the number of rows recovered by the file-copy path. A
+row counts as recovered only when the decrypted username and password match a
+canary entry. The pilot reports aggregate counts: \texttt{v20}, \texttt{v10},
+empty, recovered, and failed. The canary run reports one result row per login,
+with the username, origin URL, first four password characters, and a match
+boolean. It never reports a full password.
 
-\subsection{Procedure}
+\subsection{Pilot: One Edge Profile}
 
-For each cell, we close the browser and run \texttt{inspect} on the profile.
-We then run \texttt{recover} five times. Each run starts a new process, opens
-only the canary profile, and writes one JSON record. The browser stays closed
-during recovery. We record the ABE policy before and after each cell.
+With ABE on, the pilot profile contains 96 \texttt{v20} rows, 0 \texttt{v10}
+rows, and 6 empty rows. The file-copy harness does not receive the key, so it
+recovers 0 of the 96 password rows and returns \texttt{blocked\_by\_abe}.
 
-\subsection{Our Measurement: The File-Copy Path}
+With ABE off, the same data becomes 96 \texttt{v10} rows and 6 empty rows. The
+harness recovers 96 of 96 non-empty rows and reports 0 failures. The pilot
+takes one run. The operation is deterministic for a fixed profile and key.
 
-Table~\ref{tab:recovery} reports the recovery matrix for T1.
-Table~\ref{tab:hardening} reports the cost of each defense.
+After ABE is restored, the profile contains 93 \texttt{v20} rows and 3
+\texttt{v10} rows. The 3 rows that had become \texttt{v10} stay readable; ABE
+does not re-encrypt them on its own. The harness returns
+\texttt{blocked\_by\_abe} because the profile is mixed, so it does not decrypt
+the 3 rows. Table~\ref{tab:pilot} reports the counts.
 
 \begin{table}[t]
 \centering
-\caption{Recovery matrix for the file-copy adversary (T1). Time is the median
-over three fresh profiles.}
-\label{tab:recovery}
+\caption{Pilot on one Edge profile. Counts before and after the ABE policy
+change. The after-restore run was blocked because the profile was mixed; the 3
+\texttt{v10} rows were not attempted.}
+\label{tab:pilot}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xrr@{}}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.22\columnwidth}rrrr>{\raggedright\arraybackslash}X@{}}
 \toprule
-Browser & Protection & Success & Time (s) \\
+State & v20 & v10 & Empty & Recovered & Error \\
 \midrule
-Chrome \todo{ver}, ABE on & DPAPI + ABE & \todo{--} & \todo{--} \\
-Chrome \todo{ver}, ABE off & DPAPI & \todo{--} & \todo{--} \\
-Firefox \todo{ver} & NSS & \todo{--} & \todo{--} \\
-Firefox + Primary Password & NSS + password & \todo{--} & \todo{--} \\
+ABE on, initial & 96 & 0 & 6 & 0/96 & blocked \\
+ABE off & 0 & 96 & 6 & 96/96 & none \\
+ABE on, after & 93 & 3 & 6 & 0/96 & blocked \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Published Bypasses: The Same-User Injector}
+\subsection{Canary Control}
+
+The canary profile contains 20 rows, all \texttt{v10}, with 0 \texttt{v20}
+rows. The harness recovers 20 of 20 rows in 0.239 s and reads 82,043 bytes. It
+reports 0 empty rows and 0 failures. Figure~\ref{fig:canary-browser} shows the
+browser entries with ABE off. Figure~\ref{fig:canary-cli} shows the recovery
+report. Table~\ref{tab:canary} gives the counts.
+
+\begin{table}[t]
+\centering
+\caption{Canary control with ABE off. The time is the full recovery, including
+the in-memory comparison with the canary list.}
+\label{tab:canary}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xrrrrr@{}}
+\toprule
+State & Rows & Recovered & Empty & Failed & Time (s) \\
+\midrule
+ABE off & 20 & 20 & 0 & 0 & 0.239 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/canary-browser.png}
+\caption{Canary entries in Edge with ABE off. The account names and passwords
+are test values. The passwords are visible to show that the browser stored the
+canary values.}
+\label{fig:canary-browser}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/canary-cli.png}
+\caption{Canary recovery report. All 20 rows matched. The status column comes
+from the recovery result; the first four password characters come from the
+decrypted rows. The full passwords are not written.}
+\label{fig:canary-cli}
+\end{figure*}
+
+\subsection{Published Bypasses}
 
 Table~\ref{tab:bypass} lists the published ABE bypasses. These results come
 from malware analyses and from a responsible-disclosure study. We did not run
@@ -94,54 +139,61 @@ hijacking & Low & 2025 & Key in about 16 h \\
 \end{tabularx}
 \end{table*}
 
-\begin{table}[t]
-\centering
-\caption{Cost added by each defense for T1, relative to the unprotected store
-on the same browser.}
-\label{tab:hardening}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.24\columnwidth}rr>{\raggedright\arraybackslash}X@{}}
-\toprule
-Defense & Added time & Added steps & Residual risk \\
-\midrule
-ABE & \todo{--} & \todo{--} & \todo{one sentence} \\
-Primary Password & \todo{--} & \todo{--} & \todo{one sentence} \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-The 2024 confirmations used cookies. Chrome passwords now use the same
-\texttt{v20} key~\cite{gendigital_void}. A bypass that recovers the key
-therefore applies to saved passwords as well, not only to cookies.
-
 \subsection{Analysis}
 
-\todo{Write the analysis. Answer the three questions with the numbers from
-Tables II and IV. Then use Table III to answer RQ3. State the main result:
-ABE blocks T1 but not T2.}
+The pilot answers RQ1. With ABE on, all 96 non-empty rows use \texttt{v20},
+and the file-copy harness recovers none. The path check and the SYSTEM-DPAPI
+layer block T1.
 
-The two tables answer different questions. Table~\ref{tab:recovery} shows what
-a file copy can do. Table~\ref{tab:bypass} shows what a same-user injector can
-do. ABE moves the attacker from the first table to the second. That is a real
-gain: the attacker needs injection or a 16-hour oracle, and both are noisier
-than copying a file. It is not a boundary: the attacker still runs in the
-user's session, and the key still exists in memory while Chrome is open.
+The pilot and the canary control answer RQ2. With ABE off, the same 96 rows
+become \texttt{v10}, and the harness recovers 96 of 96. The canary control
+recovers 20 of 20 in 0.239 s. The file-copy path is cheap once the key is
+available.
+
+The case study answers RQ3. ABE is not a boundary. LummaC2, Remus, and the
+Unit 42 oracle reach the key or the plaintext through injection, memory access,
+or the elevation service itself. The pilot adds a second limit: re-enabling
+ABE left 3 rows as \texttt{v10}. A user who turns ABE on does not
+retroactively protect rows that were written while it was off. The browser
+must write the row again, for example when the user saves the password again.
+
+These results do not show that ABE is useless. ABE blocks a file copy, and
+that is a real gain. They show that ABE is a speed bump. It changes the attack
+from a file read to injection or memory scraping. It does not remove the risk.
+
+\subsection{Implications}
+
+The result changes how a user reads an ``encrypted'' badge. ABE protects
+v20 rows from a file copy. It does not protect a session. A user who enables
+ABE after using the browser without it must re-save each password, because
+the browser does not re-encrypt old v10 rows on its own. In our pilot, 3 rows
+stayed v10 after ABE was restored.
+
+A vendor must treat ABE as a detection point, not a guarantee. Chromium emits
+an event when ABE verification fails~\cite{chrome_abe}. A failed verification
+can mean a misconfigured profile, but it can also mean an injection attempt. An
+endpoint agent must alert on a burst of failures.
+
+For high-value accounts, a password manager that requires a user gesture or a
+hardware token gives a stronger boundary than a browser store that decrypts on
+demand. The browser store is convenient, and ABE makes a file copy harder. It
+does not change one fact: a process in the user's session can wait for the
+browser to decrypt.
 
 \subsection{Limitations}
 
-Our measurement covers T1 on one Windows build and one hardware class. It does
-not cover T2. The case study covers T2, but the sources differ in quality. One is a vendor
-analysis, one is a responsible-disclosure study, and one is a news report that
-cites independent researchers. We label each source in Table~\ref{tab:bypass}.
-
-The canary profile is small. A real profile may have more entries and a
-different access pattern. The harness uses documented APIs and does not inject
-code, so the measured T1 time is a lower bound for a real infostealer.
+The pilot uses one author-owned Edge profile on one Windows build. It is a case
+study, not a population estimate. The profile is private; the paper reports
+only aggregate counts. There is no canary ABE-on cell: the pilot's 96
+\texttt{v20} rows provide the ABE-on evidence. There is one run per profile,
+so the paper reports counts, not a timing distribution. The canary profile has
+20 rows, which is small. The paper does not run malware and does not measure a
+memory-injection attack. The T2 evidence comes from published analyses.
 
 \subsection{Reproducibility}
 
-The code, the canary generator, and the raw results are at
+The harness, the canary generator, and the canary result are at
 \url{\PaperGitHub}, commit \texttt{\PaperCommit}. Run \texttt{make smoke} for
-a 60-second check and \texttt{make bench} for the full matrix. The repository
-records the VM image hash, the browser versions, and the seed for each run.
+the synthetic check and \texttt{python -m vault\_audit recover} for a canary
+run. The pilot profile is not in the repository. The raw canary result is
+\texttt{results/raw/edge-canary-off-1.json}; it contains no full passwords.

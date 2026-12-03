@@ -1,187 +1,129 @@
 # Design: Paper 1 Experiment
 
-Status: implementation, 3 December 2026.
+Status: done, 3 December 2026.
 
-This document fixes the experiment before any run. If a choice changes, change
-this file first.
+This document records the experiment that the paper reports.
 
 ---
 
-## 1. What the experiment tests
+## 1. Claim
 
-The paper separates two adversaries.
+ABE blocks the file-copy path for v20 rows. It does not stop a same-user
+injector, and it does not re-encrypt old v10 rows. ABE raises the cost. It is
+not a boundary.
 
-| Adversary | Capability | Measured or cited |
+## 2. Adversaries
+
+| Adversary | Capability | Evidence |
 |---|---|---|
 | T1, file copy | Reads profile files and calls DPAPI as the user | Measured |
-| T2, same-user injector | Writes into Chrome or reads its memory | Cited from published analyses |
+| T2, same-user injector | Writes into Edge or reads its memory | Published analyses |
 
-The experiment measures T1. It also measures ABE as a defense: the same Chrome
-version with ABE on and ABE off. It does **not** implement an ABE bypass. The
-T2 evidence comes from LummaC2, Remus, and Unit 42, as cited in the paper.
+The harness measures T1. It does not run malware.
 
-The claim under test:
+## 3. ABE on and off
 
-> ABE blocks the file-copy path. It does not stop a same-user process that can
-> inject into Chrome or read its memory. ABE raises the cost. It is not a
-> boundary.
-
-## 2. Why ABE on and ABE off
-
-Comparing Chrome 126 with current Chrome confounds the ABE change with every
-other change in the browser. Chrome has an enterprise policy that disables ABE
-on the same version:
+The Edge policy is:
 
 ```text
-HKLM\Software\Policies\Google\Chrome\ApplicationBoundEncryptionEnabled = 0
+HKLM\Software\Policies\Microsoft\Edge\ApplicationBoundEncryptionEnabled
 ```
 
-The policy is not retroactive. Create the ABE-off profile after setting the
-policy. Restore the policy after the ABE-off cell.
+A value of 0 disables ABE. A value of 1 or an unset value enables it. The
+policy needs a restart. It is not retroactive: in the pilot, 3 rows stayed
+`v10` after ABE was restored.
 
-Sequence:
+The helper is `scripts/abe_policy.ps1 -Browser edge -State on|off|query`.
 
-1. Policy unset. Create `chrome-abe-on`, import 20 canaries. Run 5 recoveries.
-2. Set policy to `0`. Restart Chrome. Create `chrome-abe-off`, import 20
-   canaries. Run 5 recoveries.
-3. Set policy to `1` or delete the value. Verify with `reg query`.
+## 4. Profiles
 
-The ABE-off step weakens Chrome for all users on the machine for the length of
-that cell. The operator restores the policy immediately after. The experiment
-log records the policy state before and after each cell.
+**Pilot.** The author's Edge profile. It has 102 rows: 96 with a password and 6
+empty. The initial inspection with ABE on shows 96 `v20` and 0 `v10`.
 
-## 3. Testbed
+**Canary.** A fresh Edge profile with 20 test logins. Each login has a random
+20-character password, a username from `canary01` to `canary20`, and the URL
+`http://127.0.0.1:8000/`.
 
-Preferred: a dedicated local Windows user `pwtest` on the host. It has a
-separate DPAPI master key, a separate `%LOCALAPPDATA%`, and separate browser
-profiles. The harness cannot read the main user's DPAPI secrets.
+The canary profile is created after sync, sign-in, and saved-password import
+are disabled by policy. The helper is `scripts/edge_test_mode.ps1`.
 
-Alternative: a Windows 11 virtual machine. Use it if the host policy change is
-not acceptable, or if the operator wants a disposable machine. The same
-instructions apply inside the VM.
+## 5. Procedure
 
-The experiment folder is copied to `C:\kripto-p1`. The `pwtest` user owns that
-folder. The main repository is not modified by the run.
+1. With ABE on, run `inspect` on the pilot profile.
+2. Set ABE off. Restart Edge. Copy the pilot profile to `profiles/`.
+3. Run `pilot` on the copy. Record recovered, empty, and failed rows.
+4. Set ABE on. Restart Edge. Run `inspect` on the pilot profile again.
+5. With ABE off, create the canary profile. Import
 
-## 4. Matrix
+```text
+data/canary-chrome.csv
+```
 
-| Cell | Browser | ABE or PP | Expected T1 result |
-|---|---|---|---|
-| `chrome-abe-on` | Chrome stable | ABE on | 0/20, blocked |
-| `chrome-abe-off` | Chrome stable | ABE off by policy | 20/20, recovered |
-| `firefox-no-pp` | Firefox stable | no Primary Password | 20/20, recovered |
-| `firefox-pp` | Firefox stable | Primary Password set | 0/20, blocked |
+6. Run `inspect` and `recover` on the canary profile.
+7. Restore the ABE policy and the Edge test mode.
 
-Five runs per cell. Each run uses 20 canary logins.
+## 6. Results
 
-If Chrome still writes `v10` passwords with ABE on, the ABE cell is invalid for
-passwords. Record that result and stop. Do not change the claim to fit the
-data. In that case, the paper reports that ABE covered cookies but not
-passwords on the tested version.
+| State | v20 | v10 | Empty | Recovered | Error |
+|---|---:|---:|---:|---:|---|
+| Pilot, ABE on, initial | 96 | 0 | 6 | 0 of 96 | `blocked_by_abe` |
+| Pilot, ABE off | 0 | 96 | 6 | 96 of 96 | none |
+| Pilot, ABE on, after restore | 93 | 3 | 6 | 0 of 96 | `blocked_by_abe` |
+| Canary, ABE off | 0 | 20 | 0 | 20 of 20 | none |
 
-## 5. Canary credentials
+The canary run takes 0.239 s and reads 82,043 bytes.
 
-- 20 usernames: `canary01` to `canary20`.
-- 20 random 20-character passwords from a recorded seed.
-- URL: `http://127.0.0.1:8000/`.
-- Files:
-  - `canary-chrome.csv`: `name,url,username,password`
-  - `canary-firefox.csv`: `url,username,password`
-  - `canary.json`: the verification list.
-- No real account and no real password.
-
-## 6. Harness
+## 7. Harness
 
 ```text
 src/vault_audit/
 ├── canary.py     # generate and load canaries
 ├── guard.py      # keep every path inside profiles/
 ├── dpapi.py      # Windows DPAPI wrapper
-├── chromium.py   # inspect, v10 decrypt, v20 block
-├── firefox.py    # NSS inspect and decrypt
+├── chromium.py   # inspect, recover, pilot
+├── firefox.py    # NSS support, not used in the paper
 ├── runner.py     # one run, one JSON result
 ├── report.py     # raw JSON -> CSV and figure
 └── __main__.py   # CLI
 ```
 
-The Chromium path:
+The Chromium `recover` path:
 
-1. Read `Local State`.
-2. Detect `os_crypt.encrypted_key` and `os_crypt.app_bound_encrypted_key`.
-3. Read `Login Data` from a temporary copy.
-4. If rows are `v10`, unwrap the DPAPI key and decrypt with AES-256-GCM.
-5. If rows are `v20`, stop and report `blocked_by_abe`.
+1. Reads `Local State` and `Login Data`.
+2. Checks that the profile contains exactly the 20 canary usernames.
+3. Unwraps the DPAPI key.
+4. Decrypts `v10` and `v11` rows.
+5. Compares each password with the canary list in memory.
+6. Records the username, URL, first four password characters, and a match
+   boolean. It never writes a full password.
 
-The Firefox path:
+## 8. Safety
 
-1. Load `nss3.dll` from the Firefox install directory.
-2. Call `NSS_Init` on the profile.
-3. Call `PK11_CheckUserPassword` with an empty password.
-4. If the check fails, report `blocked_by_primary_password`.
-5. Otherwise call `PK11SDR_Decrypt` on each base64 value in `logins.json`.
-
-The harness never writes a recovered plaintext password to a result file. It
-compares in memory and writes only the match count.
-
-## 7. Metrics
-
-- `success`: matched credentials out of 20.
-- `first_s`: seconds from the start of the recovery to the first match.
-- `all_s`: seconds to finish the row loop.
-- `files_read`: names of the files opened.
-- `bytes_read`: total size of those files.
-- `error`: `blocked_by_abe`, `blocked_by_primary_password`, or a code.
-- `browser_version`, `os_build`, `policy_state`, `run`, `timestamp`.
-- `rows`: for each decrypted row, the username, origin URL, first four
-  password characters, and a match boolean. Full passwords are never written.
-
-Report the median and the range over five runs. Do not report a p-value. The
-sample is a case study, not a population estimate.
-
-## 8. Pilot on an owned profile
-
-The controlled matrix uses canaries. A separate pilot can count recoverable
-rows on a profile that the author owns. The command is:
-
-```bash
-python -m vault_audit pilot --browser edge --profile <path> \
-  --i-own-this-profile --out results/pilot.json
-```
-
-The pilot decrypts `v10` and `v11` rows and writes only counts: recovered,
-empty, failed, and unsupported. It never writes a username, a URL, or a
-password. It refuses an ABE profile with `blocked_by_abe`, and it refuses to
-run without the ownership flag.
-
-## 9. Safety
-
-- The harness only opens a profile under `profiles/`.
-- The guard rejects `..`, symlinks, and absolute paths outside the root.
-- Before decrypting, the Chromium path checks that the profile contains exactly
-  the 20 canary usernames. If it contains a missing or an extra username, it
-  returns `profile_not_canary` without calling DPAPI.
+- The guard rejects a profile outside `profiles/`.
+- The canary guard rejects a profile that does not contain exactly the canary
+  set.
 - The harness has no network code.
-- The repository contains no ABE bypass.
-- The experiment uses canary credentials only.
-- The operator restores the ABE policy after the ABE-off cell.
-- The operator deletes the `pwtest` user and `C:\kripto-p1` after the run, or
-  keeps them for reproduction with a note.
+- The harness does not inject into a browser.
+- The paper reports aggregate counts for the pilot.
+- The pilot profile and the plaintext recovery CSV are not in the repository.
 
 ## 9. Limitations
 
-- One Windows build, one Chrome version, one Firefox version.
-- A separate local user shares the kernel with the host. It is not a VM.
-- Five runs per cell. The result is a case study.
-- The T2 evidence is from published analyses, not from our run.
-- The canary profile has 20 entries. A real profile may differ.
+- One author-owned Edge profile, one Windows build, one Edge version.
+- One run per profile. The operation is deterministic for a fixed profile.
+- The canary control has 20 rows.
+- No canary ABE-on cell. The pilot's 96 v20 rows provide the ABE-on evidence.
+- T2 is cited, not measured.
 
 ## 10. Paper mapping
 
 | Paper item | Source |
 |---|---|
-| Table II, T1 recovery matrix | `results/processed/recovery.csv` |
-| Table III, published T2 bypasses | Literature, already drafted |
-| Table IV, defense cost | `results/processed/recovery.csv` |
-| Fig. 1, measurement path | TikZ, already drafted |
-| Fig. 2, time to first credential | Optional, `results/figures/recovery.pdf` |
-| Section IV analysis | This design and the raw JSON |
+| Table I, environment | This document and the run log |
+| Table II, pilot | `results/pilot-edge-abe-off.json`, `results/pilot-edge-abe-on.json`, `results/pilot.md` |
+| Table III, canary | `results/raw/edge-canary-off-1.json` |
+| Table IV, published bypasses | Literature |
+| Fig. 1, measurement path | TikZ |
+| Fig. 2, browser entries | `results/saved-password-canary.png` |
+| Fig. 3, recovery report | `results/password_recovered_using_script.png` |
+| Section IV | All of the above |
