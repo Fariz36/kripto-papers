@@ -49,7 +49,7 @@ if (Get-LocalUser -Name $User -ErrorAction SilentlyContinue) {
 Write-Host "== Experiment root =="
 New-Item -ItemType Directory -Force -Path $Root | Out-Null
 if ((Resolve-Path $Source).Path -ne (Resolve-Path $Root).Path) {
-    robocopy $Source $Root /E /XD .venv profiles .git __pycache__ .pytest_cache /XF *.pyc | Out-Null
+    robocopy $Source $Root /E /XD .venv .venv-win profiles .git __pycache__ .pytest_cache .pytest-tmp data-win /XF *.pyc | Out-Null
     if ($LASTEXITCODE -ge 8) {
         throw "robocopy failed with exit code $LASTEXITCODE"
     }

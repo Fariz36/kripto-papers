@@ -311,3 +311,4 @@ and write a note in the repository.
 | `nss3.dll not found` | Firefox is not in the default path | Set `FIREFOX_DIR` to the Firefox install directory |
 | `database is locked` | Chrome or Firefox is still running | Close the browser and retry |
 | `CryptUnprotectData failed` | The profile was created by another Windows user or another machine | Recreate the profile as `pwtest` on this machine |
+| `PermissionError` from pytest | The default Windows temp folder is restricted | Run `pytest --basetemp=.pytest-tmp` |
