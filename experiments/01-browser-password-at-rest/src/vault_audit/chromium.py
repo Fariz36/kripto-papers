@@ -198,6 +198,7 @@ def recover(profile: Path, canary: dict[str, str]) -> dict:
         "v10_rows": protection.v10_rows,
         "v20_rows": protection.v20_rows,
         "prefix_counts": protection.prefix_counts,
+        "matched_usernames": [],
     }
 
     if protection.scheme == "abe":
@@ -254,7 +255,11 @@ def recover(profile: Path, canary: dict[str, str]) -> dict:
         if result["first_s"] is None and canary.get(row.username) == password:
             result["first_s"] = round(time.perf_counter() - started, 6)
 
-    result["success"] = sum(1 for user, password in recovered.items() if canary.get(user) == password)
+    matched = sorted(
+        user for user, password in recovered.items() if canary.get(user) == password
+    )
+    result["success"] = len(matched)
+    result["matched_usernames"] = matched
     result["all_s"] = round(time.perf_counter() - started, 6)
     return result
 

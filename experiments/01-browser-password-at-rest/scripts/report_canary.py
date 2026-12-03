@@ -48,6 +48,8 @@ def main() -> int:
     success = int(result.get("success", 0))
     total = int(result.get("total", len(rows)))
     full = success == total == len(rows)
+    matched = result.get("matched_usernames")
+    matched_set = set(matched) if isinstance(matched, list) else None
 
     print("Recovery report")
     print(f"Profile : {args.profile}")
@@ -59,13 +61,16 @@ def main() -> int:
     print()
 
     headers = ("#", "RESULT", "USERNAME", "URL", "PASSWORD")
-    widths = (4, 11, 12, 24, 22)
+    widths = (4, 14, 12, 24, 22)
     print("  ".join(h.ljust(w) for h, w in zip(headers, widths)))
     print("  ".join("-" * w for w in widths))
 
     shown = rows if args.all else rows[: max(0, args.limit)]
     for index, row in enumerate(shown, start=1):
-        status = "RECOVERED" if full else "SEE SUMMARY"
+        if matched_set is None:
+            status = "RECOVERED" if full else "SEE SUMMARY"
+        else:
+            status = "RECOVERED" if row.get("username", "") in matched_set else "NOT RECOVERED"
         password = row.get("password", "")
         shown_password = (
             password[: max(0, args.reveal_prefix)]
@@ -83,8 +88,11 @@ def main() -> int:
         print("  ".join(v.ljust(w) for v, w in zip(values, widths)))
 
     print()
-    if not full:
-        print("Per-row status is shown only for a full canary run.")
+    if matched_set is None:
+        print("Per-row status is unavailable; the result has only totals.")
+    else:
+        print("Row status comes from the recovery result.")
+    print("URL and password columns come from the canary list.")
     print(
         f"Canary data only. Passwords show the first "
         f"{max(0, args.reveal_prefix)} characters; the rest is masked."
