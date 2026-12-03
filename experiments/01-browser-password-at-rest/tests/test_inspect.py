@@ -38,6 +38,7 @@ def test_inspect_abe(tmp_path):
     assert result.scheme == "abe"
     assert result.v20_rows == 2
     assert result.abe_key_present is True
+    assert result.prefix_counts["v20"] == 2
 
 
 def test_inspect_dpapi(tmp_path):

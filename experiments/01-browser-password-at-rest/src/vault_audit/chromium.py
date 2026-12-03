@@ -31,6 +31,7 @@ class Protection:
     v10_rows: int
     v20_rows: int
     other_rows: int
+    prefix_counts: dict[str, int]
     local_state: str
     login_db: str
 
@@ -116,6 +117,10 @@ def inspect(profile: Path) -> Protection:
     v10 = sum(1 for row in rows if row.prefix == "v10")
     v20 = sum(1 for row in rows if row.prefix == "v20")
     other = len(rows) - v10 - v20
+    prefix_counts: dict[str, int] = {}
+    for row in rows:
+        key = row.prefix or "empty"
+        prefix_counts[key] = prefix_counts.get(key, 0) + 1
 
     if v10 and v20:
         scheme = "mixed"
@@ -133,6 +138,7 @@ def inspect(profile: Path) -> Protection:
         v10_rows=v10,
         v20_rows=v20,
         other_rows=other,
+        prefix_counts=prefix_counts,
         local_state=str(local_state),
         login_db=str(login_db),
     )
@@ -191,6 +197,7 @@ def recover(profile: Path, canary: dict[str, str]) -> dict:
         "error": None,
         "v10_rows": protection.v10_rows,
         "v20_rows": protection.v20_rows,
+        "prefix_counts": protection.prefix_counts,
     }
 
     if protection.scheme == "abe":
