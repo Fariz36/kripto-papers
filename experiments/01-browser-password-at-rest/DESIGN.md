@@ -136,7 +136,22 @@ compares in memory and writes only the match count.
 Report the median and the range over five runs. Do not report a p-value. The
 sample is a case study, not a population estimate.
 
-## 8. Safety
+## 8. Pilot on an owned profile
+
+The controlled matrix uses canaries. A separate pilot can count recoverable
+rows on a profile that the author owns. The command is:
+
+```bash
+python -m vault_audit pilot --browser edge --profile <path> \
+  --i-own-this-profile --out results/pilot.json
+```
+
+The pilot decrypts `v10` and `v11` rows and writes only counts: recovered,
+empty, failed, and unsupported. It never writes a username, a URL, or a
+password. It refuses an ABE profile with `blocked_by_abe`, and it refuses to
+run without the ownership flag.
+
+## 9. Safety
 
 - The harness only opens a profile under `profiles/`.
 - The guard rejects `..`, symlinks, and absolute paths outside the root.

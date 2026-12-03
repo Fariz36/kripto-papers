@@ -257,3 +257,62 @@ def recover(profile: Path, canary: dict[str, str]) -> dict:
     result["success"] = sum(1 for user, password in recovered.items() if canary.get(user) == password)
     result["all_s"] = round(time.perf_counter() - started, 6)
     return result
+
+
+def pilot(profile: Path, own: bool = False) -> dict:
+    """Count recoverable rows on an owned profile. Never return plaintext."""
+    result = {
+        "scheme": "unknown",
+        "total": 0,
+        "recovered": 0,
+        "empty": 0,
+        "failed": 0,
+        "unsupported": 0,
+        "error": None,
+    }
+    if not own:
+        result["error"] = "ownership_not_confirmed"
+        return result
+
+    protection = inspect(profile)
+    result.update(
+        {
+            "scheme": protection.scheme,
+            "total": protection.v10_rows + protection.v20_rows + protection.other_rows,
+            "v10_rows": protection.v10_rows,
+            "v20_rows": protection.v20_rows,
+        }
+    )
+    if protection.scheme in {"abe", "mixed"}:
+        result["error"] = "blocked_by_abe"
+        return result
+    if protection.scheme != "dpapi":
+        result["error"] = f"unsupported_scheme:{protection.scheme}"
+        return result
+
+    try:
+        rows = read_logins(Path(protection.login_db))
+        key = load_dpapi_key(profile)
+    except (ChromiumError, dpapi.DpapiError) as exc:
+        result["error"] = "key_unwrap_failed" if isinstance(exc, dpapi.DpapiError) else "read_failed"
+        result["detail"] = str(exc)
+        return result
+
+    for row in rows:
+        if row.prefix == "v10":
+            try:
+                decrypt_v10_blob(key, row.blob)
+                result["recovered"] += 1
+            except ChromiumError:
+                result["failed"] += 1
+        elif row.prefix == "v11":
+            try:
+                decrypt_v11_blob(row.blob)
+                result["recovered"] += 1
+            except (ChromiumError, dpapi.DpapiError):
+                result["failed"] += 1
+        elif row.prefix == "":
+            result["empty"] += 1
+        else:
+            result["unsupported"] += 1
+    return result

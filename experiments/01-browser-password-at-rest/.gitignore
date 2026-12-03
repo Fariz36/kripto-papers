@@ -9,3 +9,11 @@ results/demo/
 data-win/
 
 *.egg-info/
+
+# Private artifacts. Never commit real credentials or identifying screenshots.
+results/*.png
+results/*.jpg
+results/*.jpeg
+results/*.csv
+scripts/recover_owned_profile.py
+scripts/report_recovered.py

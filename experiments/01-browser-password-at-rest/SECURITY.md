@@ -9,6 +9,12 @@ This folder contains a defensive measurement harness for a course paper.
 - Compares recovered canary credentials with a known list.
 - Writes counts and timings.
 
+## Pilot mode
+
+`vault_audit pilot` counts recoverable rows on a profile that the author owns.
+It requires `--i-own-this-profile`, writes only counts, and never writes a
+username, a URL, or a password.
+
 ## What the code does not do
 
 - It does not inject code into a browser.

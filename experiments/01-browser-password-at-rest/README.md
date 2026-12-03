@@ -54,6 +54,10 @@ python -m vault_audit inspect --browser chrome --profile profiles/chrome-abe-on
 python -m vault_audit recover --browser chrome --profile profiles/chrome-abe-on \
   --canary data/canary.json --out results/raw/chrome-abe-on-1.json
 python -m vault_audit report --raw results/raw --out results/processed
+
+# Count-only pilot on a profile you own. No usernames or passwords are written.
+python -m vault_audit pilot --browser edge --profile profiles/edge-abe-off \
+  --i-own-this-profile --out results/pilot.json
 ```
 
 On Windows, use `.venv\Scripts\python.exe` instead of `python`.

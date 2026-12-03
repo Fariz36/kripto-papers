@@ -79,3 +79,15 @@ def test_recover_refuses_non_canary_profile(tmp_path):
     assert result["error"] == "profile_not_canary"
     assert result["missing_canaries"] == 1
     assert result["extra_rows"] == 1
+
+
+def test_pilot_requires_ownership(tmp_path):
+    profile = _make_profile(tmp_path, [b"v20" + bytes(40)])
+    result = chromium.pilot(profile, own=False)
+    assert result["error"] == "ownership_not_confirmed"
+
+
+def test_pilot_blocks_abe(tmp_path):
+    profile = _make_profile(tmp_path, [b"v20" + bytes(40)])
+    result = chromium.pilot(profile, own=True)
+    assert result["error"] == "blocked_by_abe"

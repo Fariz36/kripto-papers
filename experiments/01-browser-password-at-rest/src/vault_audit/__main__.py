@@ -69,6 +69,25 @@ def _demo(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _pilot(args: argparse.Namespace) -> int:
+    try:
+        profile = guard.resolve_profile(args.profile)
+        if args.browser not in {"chrome", "chromium", "edge", "brave"}:
+            raise ValueError("pilot supports Chromium-based browsers only")
+        payload = chromium.pilot(profile, own=args.i_own_this_profile)
+    except Exception as exc:  # noqa: BLE001 - report a clean JSON error
+        payload = {"error": type(exc).__name__, "detail": str(exc)}
+        _write_json(args.out, payload)
+        return 1
+    _write_json(args.out, payload)
+    print(
+        f"{args.browser}: {payload.get('recovered', 0)} recovered, "
+        f"{payload.get('empty', 0)} empty, {payload.get('failed', 0)} failed, "
+        f"error={payload.get('error')}"
+    )
+    return 0 if payload.get("error") is None else 2
+
+
 def _report(args: argparse.Namespace) -> int:
     results = report.load_results(args.raw)
     rows = report.summarize(results)
@@ -102,6 +121,13 @@ def build_parser() -> argparse.ArgumentParser:
     recover_parser.add_argument("--canary", type=Path, required=True)
     recover_parser.add_argument("--out", type=Path, default=None)
     recover_parser.set_defaults(func=_recover)
+
+    pilot_parser = sub.add_parser("pilot", help="count recoverable rows on an owned profile")
+    pilot_parser.add_argument("--browser", required=True)
+    pilot_parser.add_argument("--profile", required=True)
+    pilot_parser.add_argument("--out", type=Path, default=None)
+    pilot_parser.add_argument("--i-own-this-profile", action="store_true")
+    pilot_parser.set_defaults(func=_pilot)
 
     demo_parser = sub.add_parser("demo", help="run the synthetic v10 check")
     demo_parser.add_argument("--out", type=Path, default=None)
