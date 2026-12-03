@@ -1,29 +1,26 @@
 \section{Conclusion}
 
-This paper asked whether App-Bound Encryption protects browser-stored
-passwords from an adversary that runs as the logged-in user. The answer is
-partial. ABE blocks the file-copy path, but it does not stop an adversary who
-can inject into the browser or read its memory.
+ABE protects browser-stored passwords from a file copy. It does not protect
+them from code that runs in the user's session.
 
-For RQ1, the pilot profile had 96 \texttt{v20} password rows and 0
+For RQ1, the original profile had 96 \texttt{v20} password rows and 0
 \texttt{v10} rows with ABE on. The file-copy harness recovered none of the 96
 rows. The path check and the SYSTEM-DPAPI layer did their job against T1.
 
 For RQ2, the same 96 rows became \texttt{v10} when ABE was off. The harness
 recovered 96 of 96 non-empty rows with 0 failures. The 20-credential canary
 control recovered 20 of 20 in 0.239 s. Once the key is available, the
-file-copy path is cheap.
+file-copy path is fast.
 
-For RQ3, ABE is not a boundary. LummaC2, Remus, and the Unit 42 padding oracle
-reach the key or the plaintext through injection, memory access, or the
-elevation service. The pilot adds a second limit: re-enabling ABE left 3 rows
+For RQ3, ABE does not stop a same-user adversary. LummaC2, Remus, and the
+Unit 42 padding oracle obtain the key or the plaintext through injection, memory
+access, or the elevation service. The original profile adds a second limit: re-enabling ABE left 3 rows
 as \texttt{v10}. ABE does not retroactively protect rows that were written
 while it was off. The browser must write the row again, for example when the
 user saves the password again.
 
-The practical lesson is to treat ABE as a speed bump. It raises the cost of a
-file copy and it gives defenders a signal when the elevation service is
-abused. It does not remove the need to protect the session, to detect
+ABE raises the cost of a file copy. It also gives defenders a signal when the
+elevation service is abused. It does not remove the need to protect the session, to detect
 injection, and to re-save credentials after a policy change.
 
 Future work can add a canary ABE-on cell, more browser profiles, and a

@@ -21,14 +21,15 @@ These results frame the question of this paper. Encryption at rest can raise
 the cost of a file-copy attack. It cannot stop an adversary who shares the
 user's session and can inject code into the browser. We measure the file-copy
 path on Microsoft Edge and we study the published bypasses. The two results
-together show that ABE is a useful obstacle, not a boundary.
+together show that ABE raises the cost of a file copy. They do not show that it
+stops a same-user adversary.
 
 This paper makes three contributions.
 \begin{itemize}
 \item A defensive measurement harness with a canary guard. It refuses a
 Chromium profile that does not contain exactly the 20 canary usernames, and it
 never writes a full password.
-\item A measurement on one author-owned Edge profile. With ABE on, 96 rows
+\item A measurement on the author's original Edge profile. With ABE on, 96 rows
 used v20 and 0 used v10, and the harness recovered 0 of 96. With ABE off, the
 same rows used v10, and the harness recovered 96 of 96. After ABE was
 restored, 3 rows stayed v10.
@@ -52,4 +53,4 @@ boundary: LummaC2, Remus, and the Unit 42 oracle bypass it, and 3 rows stayed
 v10 after ABE was restored.
 
 The paper does not run malware and does not measure a memory-injection attack.
-It uses one Edge profile on one Windows build. Section~VI states the limits.
+It uses one Edge profile on one Windows build. Section~IV states the threats to validity.

@@ -25,30 +25,51 @@ out of scope.
 
 Comparing an old browser with a new one confounds the ABE change with every
 other change. Edge has an enterprise policy that disables ABE on the same
-version. The policy is \texttt{ApplicationBoundEncryptionEnabled} under the
+version~\cite{microsoft_edge_abe}. The policy is
+\texttt{ApplicationBoundEncryptionEnabled} under the
 Edge policy key. A value of 0 disables ABE; a value of 1 or an unset value
 enables it. The policy needs a browser restart, and it is machine-wide.
 
-The policy is not retroactive in our pilot. We create the ABE-off profile after
-we set the policy, and we restore the policy after the run. The harness reads
-the \texttt{v10} or \texttt{v20} prefix in \texttt{Login Data} to confirm the
-scheme. Re-enabling ABE did not re-encrypt 3 rows that had become
+The policy is not retroactive in the original profile. We create the ABE-off
+profile after we set the policy, and we restore the policy after the run. The
+harness reads the \texttt{v10} or \texttt{v20} prefix in the login database
+to confirm the scheme. Re-enabling ABE did not re-encrypt 3 rows that had become
 \texttt{v10}; they stayed \texttt{v10} until the browser wrote them again.
+
+Table~\ref{tab:schemes} summarizes the difference between the two schemes. The
+last row is the published T2 result, not our measurement.
+
+\begin{table}[t]
+\centering
+\caption{Protection of v10 and v20 password rows. The last row summarizes the
+published T2 evidence.}
+\label{tab:schemes}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.30\columnwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Property & v10 & v20 \\
+\midrule
+Key wrap & DPAPI user key & SYSTEM and user DPAPI \\
+Gate & none & elevation service, path check \\
+File-copy adversary & decrypts & blocked \\
+Same-user injector & decrypts & decrypts \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Harness}
 
-The harness has three commands. The \texttt{inspect} command reports the
-protection scheme and the prefix counts. The \texttt{recover} command decrypts
-\texttt{v10} and \texttt{v11} rows with the documented API, compares each
-password with the canary list in memory, and records one result row per saved
-login. A result row contains the username, the origin URL, the first four
-password characters, and a match boolean. It never contains a full password.
-The \texttt{report} command renders those rows.
+The harness has three operations. Inspect reports the protection scheme and the
+prefix counts. Recover decrypts \texttt{v10} and \texttt{v11} rows with the
+documented API, compares each password with the canary list in memory, and
+records one result row per saved login. A result row contains the username, the
+origin URL, the first four password characters, and a match boolean. It never
+contains a full password. Report renders those rows.
 
 Before decryption, the harness checks that the Chromium profile contains
-exactly the 20 canary usernames. If a username is missing or extra, it returns
-\texttt{profile\_not\_canary} without calling DPAPI. This guard keeps a real
-profile out of the recovery path.
+exactly the 20 canary usernames. If a username is missing or extra, it refuses
+the profile without calling DPAPI. This guard keeps a real profile out of the
+recovery path.
 
 \input{figures/architecture}
 
@@ -60,7 +81,7 @@ profile out of the recovery path.
 \ENSURE number of matched rows
 \STATE $R \gets \textsc{ReadLogins}(P)$
 \IF{$\{r.\text{username} : r \in R\} \neq \text{keys}(C)$}
-  \STATE \RETURN \texttt{profile\_not\_canary}
+  \STATE \RETURN \textsc{Refuse}
 \ENDIF
 \STATE $k \gets \textsc{Unwrap}(P)$
 \STATE $m \gets 0$
@@ -84,7 +105,7 @@ profile out of the recovery path.
 
 We use two profiles.
 
-\textbf{Pilot profile.} The author's Edge profile contains 102 saved rows. Of
+\textbf{Original profile.} The author's Edge profile contains 102 saved rows. Of
 these, 96 have a non-empty password and 6 are empty. The initial inspection
 with ABE on reports 96 \texttt{v20} rows and 0 \texttt{v10} rows. The profile
 is copied to an isolated test directory before the ABE-off run. The paper
@@ -96,32 +117,63 @@ login has a random 20-character password, the username \texttt{canary01} to
 created after sync, sign-in, and saved-password import are disabled by policy,
 so it contains only the canaries.
 
+\subsection{Design Rationale}
+
+We use Edge because it is a Chromium browser with an ABE policy switch. Brave
+uses the same Chromium design, but we did not test it. The policy gives a
+within-version comparison. An old browser would confound the ABE change with
+other changes.
+
+We use two profiles. The original profile measures a real store with 102 rows
+and a realistic mix of entries. The canary profile gives a known answer for
+every row. The canary guard prevents the harness from touching a real profile
+by mistake.
+
+We run one recovery per profile. The operation is deterministic for a fixed
+profile and key: the same rows decrypt to the same values. A timing
+distribution would need many runs, and the canary time is already 0.239 s.
+
 \subsection{Procedure}
 
 We run the following steps.
 
-1. With ABE on, inspect the pilot profile. Record the \texttt{v20} and
+1. With ABE on, inspect the original profile. Record the \texttt{v20} and
    \texttt{v10} counts.
-2. Set the Edge policy to 0. Restart Edge. Copy the pilot profile to the test
-   directory. Run the count-only pilot. Record recovered, empty, and failed
+2. Set the Edge policy to 0. Restart Edge. Copy the original profile to the test
+   directory. Run the count-only recovery. Record recovered, empty, and failed
    rows.
-3. Set the Edge policy to 1. Restart Edge. Inspect the pilot profile again.
+3. Set the Edge policy to 1. Restart Edge. Inspect the original profile again.
    Record the remaining \texttt{v10} rows.
 4. With ABE off, create a fresh canary profile. Import the 20 canaries. Run
    \texttt{inspect} and \texttt{recover}.
 5. Restore the policy and the Edge test mode.
 
-The canary profile is separate from the pilot. It gives a known-answer control:
+The canary profile is separate from the original profile. It gives a known-answer control:
 the harness knows the exact password for every row.
 
 \subsection{Timing and Safety}
 
 The harness records the start and end of each recovery. The canary run reports
-the first match and the total run in seconds, and the bytes read. The pilot reports
+the first match and the total run in seconds, and the bytes read. The original profile reports
 counts, not a timing distribution. One run is enough for a deterministic
 operation on a fixed profile.
 
 The tool stays on the defensive side of the threat model. It does not accept a
 remote host, it does not enumerate a profile that it did not create, and it
 does not inject code into the browser. It does not write a full password. The
-pilot profile is private and is not part of the repository.
+original profile is private and is not part of the repository.
+
+\subsection{Ethics and Data Handling}
+
+The original profile belongs to the author. We report only aggregate counts:
+96 v20, 96 v10, 6 empty, and 3 v10 after restore. We do not report a URL, a
+username, or a password from that profile. The profile copy is outside the
+repository and is deleted after the analysis.
+
+The canary profile uses fake credentials. The screenshots show only canary
+entries. The harness never writes a full password. It records the first four
+characters of a canary password so a reader can match the browser entry with
+the terminal table.
+
+We do not run malware. The T2 evidence comes from published analyses. The
+repository contains the harness and the canary result, not a credential dump.

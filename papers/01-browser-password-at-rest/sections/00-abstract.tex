@@ -5,7 +5,7 @@ block a file-copy attack. Published analyses show that LummaC2 and related
 families bypass ABE through process injection or memory scraping.
 
 This paper measures the file-copy path on Microsoft Edge and separates it from
-the same-user injector. On one author-owned Edge profile with 102 saved rows,
+the same-user injector. On the author's original Edge profile with 102 saved rows,
 96 non-empty rows used the ABE-protected v20 format. None used the older v10
 format that relies only on the Windows Data Protection API. The file-copy
 harness recovered none of the v20 rows. After ABE was disabled, the same 96
@@ -16,4 +16,4 @@ v10, so the change is not retroactive.
 We also review confirmed bypasses: LummaC2 on Chrome 129, Lumma and Remus key
 recovery in memory, and a Unit 42 padding oracle. ABE raises the cost of a
 file-copy attack. It does not stop an adversary who already runs in the user's
-session. ABE is a speed bump, not a boundary.
+session.

@@ -93,7 +93,7 @@ the PDF.
 
 | Paper | Skeleton | Experiment | Draft |
 |---|---|---|---|
-| 1 | done | Edge pilot and 20-canary control done | 6-page draft |
+| 1 | done | Edge original profile and 20-canary control done | 7-page paper + statement |
 | 2 | done | not started | not started |
 | 3 | done | not started | not started |
 

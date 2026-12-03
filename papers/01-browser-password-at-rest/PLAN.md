@@ -8,7 +8,7 @@ Edge, and what remains after ABE?
 
 **Claim.** ABE blocks the file-copy path for v20 rows. It does not stop a
 same-user injector, and it does not re-encrypt old v10 rows. ABE raises the
-cost. It is not a boundary.
+cost. It does not stop a same-user injector.
 
 ---
 
@@ -26,7 +26,7 @@ padding oracle. We do not run malware.
 
 | Item | Value |
 |---|---|
-| Pilot profile | Author's Edge profile, 102 rows: 96 with a password, 6 empty |
+| Original profile | Author's Edge profile, 102 rows: 96 with a password, 6 empty |
 | Canary profile | 20 rows, 20-character passwords, `127.0.0.1:8000` |
 | ABE on, initial | 96 v20, 0 v10, 6 empty |
 | ABE off | 0 v20, 96 v10, 96/96 recovered |
@@ -35,10 +35,10 @@ padding oracle. We do not run malware.
 
 ## Method
 
-1. Inspect the pilot profile with ABE on. Record the v20 and v10 counts.
+1. Inspect the original profile with ABE on. Record the v20 and v10 counts.
 2. Set the Edge policy `ApplicationBoundEncryptionEnabled` to 0. Restart Edge.
-3. Copy the pilot profile to the test directory. Run the count-only pilot.
-4. Set the policy to 1. Restart Edge. Inspect the pilot profile again.
+3. Copy the original profile to the test directory. Run the count-only recovery.
+4. Set the policy to 1. Restart Edge. Inspect the original profile again.
 5. With ABE off, create a fresh canary profile. Import the 20 canaries.
 6. Run `inspect` and `recover` on the canary profile.
 7. Restore the policy and the Edge test mode.
@@ -60,7 +60,7 @@ Use published analyses, not live malware:
 ## Output
 
 - Table I: test environment.
-- Table II: pilot counts before and after the policy change.
+- Table II: original-profile counts before and after the policy change.
 - Table III: canary control.
 - Table IV: published ABE bypasses.
 - Fig. 1: measurement path.
@@ -78,7 +78,7 @@ Use published analyses, not live malware:
 
 ## Risks
 
-- The pilot is one profile and one Windows build. Report it as a case study.
+- The case study is one profile and one Windows build.
 - The canary profile has 20 rows. It is a control, not a population.
 - The ABE policy is machine-wide. Restore it after the run.
 - A mixed profile is blocked by the harness. The 3 v10 rows after restore are
@@ -86,4 +86,5 @@ Use published analyses, not live malware:
 
 ## Status
 
-The pilot and the canary control are done. The paper is a 6-page draft.
+The original-profile run and the canary control are done. The paper is a
+7-page draft plus a statement page.

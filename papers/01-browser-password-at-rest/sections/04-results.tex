@@ -3,12 +3,12 @@
 \subsection{Setup}
 
 Table~\ref{tab:setup} lists the test environment. We use one Windows build,
-one Edge version, and two profiles. The pilot profile is the author's Edge
+one Edge version, and two profiles. The original profile is the author's Edge
 profile. The canary profile is a fresh profile with 20 test logins.
 
 \begin{table}[t]
 \centering
-\caption{Test environment for the pilot and the canary control.}
+\caption{Test environment for the original profile and the canary control.}
 \label{tab:setup}
 \footnotesize
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.26\columnwidth}>{\raggedright\arraybackslash}X@{}}
@@ -17,7 +17,7 @@ Item & Value \\
 \midrule
 Operating system & Windows 11 build 26300 \\
 Browser & Edge 158.0.4370.45 \\
-Pilot profile & 102 rows: 96 with a password, 6 empty \\
+Original profile & 102 rows: 96 with a password, 6 empty \\
 Canary profile & 20 rows, 20-character passwords \\
 Runs per profile & 1 \\
 ABE policy & \texttt{ApplicationBoundEncryptionEnabled} 1 or 0 \\
@@ -29,30 +29,29 @@ ABE policy & \texttt{ApplicationBoundEncryptionEnabled} 1 or 0 \\
 
 The primary metric is the number of rows recovered by the file-copy path. A
 row counts as recovered only when the decrypted username and password match a
-canary entry. The pilot reports aggregate counts: \texttt{v20}, \texttt{v10},
+canary entry. The original profile reports aggregate counts: \texttt{v20}, \texttt{v10},
 empty, recovered, and failed. The canary run reports one result row per login,
 with the username, origin URL, first four password characters, and a match
 boolean. It never reports a full password.
 
-\subsection{Pilot: One Edge Profile}
+\subsection{The Author's Original Profile}
 
-With ABE on, the pilot profile contains 96 \texttt{v20} rows, 0 \texttt{v10}
+With ABE on, the original profile contains 96 \texttt{v20} rows, 0 \texttt{v10}
 rows, and 6 empty rows. The file-copy harness does not receive the key, so it
-recovers 0 of the 96 password rows and returns \texttt{blocked\_by\_abe}.
+recovers 0 of the 96 password rows and refuses the profile.
 
 With ABE off, the same data becomes 96 \texttt{v10} rows and 6 empty rows. The
-harness recovers 96 of 96 non-empty rows and reports 0 failures. The pilot
+harness recovers 96 of 96 non-empty rows and reports 0 failures. The original profile
 takes one run. The operation is deterministic for a fixed profile and key.
 
 After ABE is restored, the profile contains 93 \texttt{v20} rows and 3
 \texttt{v10} rows. The 3 rows that had become \texttt{v10} stay readable; ABE
-does not re-encrypt them on its own. The harness returns
-\texttt{blocked\_by\_abe} because the profile is mixed, so it does not decrypt
-the 3 rows. Table~\ref{tab:pilot} reports the counts.
+does not re-encrypt them on its own. The harness refuses the mixed profile, so
+it does not decrypt the 3 rows. Table~\ref{tab:pilot} reports the counts.
 
 \begin{table}[t]
 \centering
-\caption{Pilot on one Edge profile. Counts before and after the ABE policy
+\caption{The author's original Edge profile. Counts before and after the ABE policy
 change. The after-restore run was blocked because the profile was mixed; the 3
 \texttt{v10} rows were not attempted.}
 \label{tab:pilot}
@@ -131,7 +130,7 @@ LummaC2~\cite{bleeping_lumma,elastic_lumma} & Spawn Chrome, scan
 \texttt{chrome.dll} for \texttt{CookieMonster}, read memory & User & 129 to
 130 & Cookies recovered \\
 Lumma and Remus~\cite{gendigital_remus} & Inject shellcode, decrypt
-\texttt{v20\_master\_key} in memory; SYSTEM fallback & User & 2026 builds &
+v20 master key in memory; SYSTEM fallback & User & 2026 builds &
 ABE key recovered \\
 Unit 42~\cite{unit42_c4} & Padding oracle on the elevation service; COM
 hijacking & Low & 2025 & Key in about 16 h \\
@@ -139,61 +138,177 @@ hijacking & Low & 2025 & Key in about 16 h \\
 \end{tabularx}
 \end{table*}
 
+\subsection{Attack Requirements}
+
+Table~\ref{tab:requirements} compares the paths by what the adversary must
+already control. The table uses only the capabilities that the cited studies
+report.
+
+\begin{table}[t]
+\centering
+\caption{What each path needs. ``User'' means code in the logged-in session.}
+\label{tab:requirements}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.25\columnwidth}>{\raggedright\arraybackslash}p{0.10\columnwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.12\columnwidth}@{}}
+\toprule
+Path & Rights & Extra capability & ABE \\
+\midrule
+File copy (T1) & user & none & blocks v20 \\
+Memory path (Lumma, Remus) & user & inject and read memory & no \\
+Service oracle (Unit 42) & low & call the elevation service & no \\
+Administrator & admin & debug the browser & no \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The first row is the path that ABE closes. The adversary reads the profile and
+calls DPAPI, but the v20 key stays behind the elevation service. The path check
+rejects a caller outside the browser install path. The SYSTEM-DPAPI layer also
+removes the key from the user's reach.
+
+The other rows share one property: the adversary acts inside the browser or
+asks the browser's own service. Lumma and Remus inject code and read the key
+after the browser unwraps it. Unit 42 uses the service interface. An
+administrator can debug the browser process. ABE does not model these callers,
+so it does not stop them.
+
+The table also shows the cost change. A file copy needs no capability beyond the
+user's own rights. The memory path needs an injector and a running browser. The
+service path needs a valid request and, for the oracle, about 16 hours per key.
+ABE raises the cost, but it does not remove any of the three paths.
+
 \subsection{Analysis}
 
-The pilot answers RQ1. With ABE on, all 96 non-empty rows use \texttt{v20},
+The original profile answers RQ1. With ABE on, all 96 non-empty rows use \texttt{v20},
 and the file-copy harness recovers none. The path check and the SYSTEM-DPAPI
 layer block T1.
 
-The pilot and the canary control answer RQ2. With ABE off, the same 96 rows
+The original profile and the canary control answer RQ2. With ABE off, the same 96 rows
 become \texttt{v10}, and the harness recovers 96 of 96. The canary control
-recovers 20 of 20 in 0.239 s. The file-copy path is cheap once the key is
+recovers 20 of 20 in 0.239 s. The file-copy path is fast once the key is
 available.
 
-The case study answers RQ3. ABE is not a boundary. LummaC2, Remus, and the
-Unit 42 oracle reach the key or the plaintext through injection, memory access,
-or the elevation service itself. The pilot adds a second limit: re-enabling
+The case study answers RQ3. ABE does not stop a same-user adversary. LummaC2,
+Remus, and the Unit 42 oracle obtain the key or the plaintext through injection,
+memory access, or the elevation service itself. The original profile adds a second limit: re-enabling
 ABE left 3 rows as \texttt{v10}. A user who turns ABE on does not
 retroactively protect rows that were written while it was off. The browser
 must write the row again, for example when the user saves the password again.
 
-These results do not show that ABE is useless. ABE blocks a file copy, and
-that is a real gain. They show that ABE is a speed bump. It changes the attack
-from a file read to injection or memory scraping. It does not remove the risk.
+These results do not show that ABE is useless. ABE blocks a file copy. That is
+a gain. They show that ABE changes the attack from a file read to injection or
+memory scraping. It does not remove the risk.
 
 \subsection{Implications}
 
 The result changes how a user reads an ``encrypted'' badge. ABE protects
 v20 rows from a file copy. It does not protect a session. A user who enables
 ABE after using the browser without it must re-save each password, because
-the browser does not re-encrypt old v10 rows on its own. In our pilot, 3 rows
+the browser does not re-encrypt old v10 rows on its own. In the original profile, 3 rows
 stayed v10 after ABE was restored.
 
-A vendor must treat ABE as a detection point, not a guarantee. Chromium emits
-an event when ABE verification fails~\cite{chrome_abe}. A failed verification
+A vendor can use ABE verification failures as a detection signal. Chromium
+emits an event when verification fails~\cite{chrome_abe}. A failed verification
 can mean a misconfigured profile, but it can also mean an injection attempt. An
 endpoint agent must alert on a burst of failures.
 
-For high-value accounts, a password manager that requires a user gesture or a
-hardware token gives a stronger boundary than a browser store that decrypts on
-demand. The browser store is convenient, and ABE makes a file copy harder. It
-does not change one fact: a process in the user's session can wait for the
-browser to decrypt.
+For high-value accounts, a dedicated password manager gives a stronger
+boundary than a browser store that decrypts on demand. The browser store is
+convenient, and ABE makes a file copy harder. It does not change one fact: a
+process in the user's session can wait for the browser to decrypt.
+Table~\ref{tab:defenses} summarizes the options.
 
-\subsection{Limitations}
+\begin{table}[t]
+\centering
+\caption{Defenses and the adversary they change. All rows assume ABE is on.}
+\label{tab:defenses}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.30\columnwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Defense & T1 & T2 \\
+\midrule
+ABE on & blocks v20 & no \\
+Re-save v10 rows & blocks & no \\
+Hardware-backed vault & blocks & partial \\
+Injection monitoring & no & partial \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-The pilot uses one author-owned Edge profile on one Windows build. It is a case
-study, not a population estimate. The profile is private; the paper reports
-only aggregate counts. There is no canary ABE-on cell: the pilot's 96
-\texttt{v20} rows provide the ABE-on evidence. There is one run per profile,
-so the paper reports counts, not a timing distribution. The canary profile has
-20 rows, which is small. The paper does not run malware and does not measure a
-memory-injection attack. The T2 evidence comes from published analyses.
+\subsection{Design Lessons}
+
+The result suggests four changes. Each change follows from one measured or
+published path, not from a new experiment.
+
+\textbf{Re-encrypt old rows on a policy change.} A policy change protects new
+writes only. In the original profile, 3 of 96 rows stayed \texttt{v10} after
+ABE was restored. Edge could scan the login database at startup and rewrite
+each \texttt{v10} row with the current key. The rewrite needs the plaintext for
+a moment, so it must run inside the browser process, not in an external tool.
+
+\textbf{Bind decryption to a user gesture.} A store that decrypts on demand
+releases the plaintext for autofill, and code in the same session can read it
+after that point. A store that requires a gesture or a hardware token narrows
+the window. Silver et al. show that autofill policy alone can expose many
+passwords to a remote attacker~\cite{silver_pwmgr}. A gesture does not stop
+memory scraping, but it removes the silent path.
+
+\textbf{Treat the elevation service as an attack surface.} Unit 42 needed no
+injection and no administrator rights. The service accepted a modified blob and
+leaked padding validity~\cite{unit42_c4}. A service that returns one bit per
+request is an oracle. The service must authenticate the caller, rate-limit
+requests, and return one error for all failures.
+
+\textbf{Protect the browser process.} Lumma and Remus inject code and read the
+key after the browser unwraps it~\cite{gendigital_remus}. Process mitigation
+policies, such as arbitrary code guard and code integrity guard, raise the cost
+of injection. They do not remove the path, because the browser still decrypts
+for its own use. A separate process with a narrow interface could give a
+smaller target than the full browser.
+
+A hardware-backed key store could remove the key from process memory. A TPM can
+hold the key outside the user's address space. A possible design sends ciphertext to a small
+service and receives plaintext only for one selected origin. This design raises
+the cost of memory scraping, but it adds a per-use delay and a dependency on the
+TPM. We did not test it. It is a direction, not a result.
+
+The four changes reduce the attack surface. They do not remove the need for
+session protection.
+
+\subsection{Threats to Validity}
+
+\textbf{Construct validity.} The canary rows are not real accounts. A real
+profile can contain duplicate origins, empty rows, and rows written by older
+builds. The original profile covers that variety, but it reports only counts.
+The control measures whether the harness decrypts a known row, not whether an
+attacker can use the password.
+
+\textbf{Internal validity.} The ABE policy is a machine-wide switch. It changes
+the key protection, and it may change other browser behavior. We restart Edge
+after each change and read the row prefix to confirm the scheme. The 3
+\texttt{v10} rows after restore show that the policy does not rewrite existing
+rows. We did not isolate which browser event rewrites a row.
+
+\textbf{External validity.} The measurement uses one Edge version, one Windows
+build, and one author-owned profile. Other profiles can have different row
+mixes. Other Chromium browsers share the design, but we tested only Edge. The
+result is a case study, not a population estimate. The profile is private; the
+paper reports only aggregate counts.
+
+\textbf{Reliability.} The recovery is deterministic for a fixed profile and key,
+so one run per profile is enough for the counts. The 0.239 s canary time is one
+observation, not a distribution. A different machine can produce a different
+time. There is no canary ABE-on cell; the original profile's 96 \texttt{v20}
+rows provide the ABE-on evidence.
+
+\textbf{Conclusion validity.} The T2 evidence comes from published analyses, not
+from our own run. We do not claim to reproduce LummaC2. The claim is narrower:
+ABE does not stop the paths that those analyses report.
 
 \subsection{Reproducibility}
 
-The harness, the canary generator, and the canary result are at
-\url{\PaperGitHub}, commit \texttt{\PaperCommit}. Run \texttt{make smoke} for
-the synthetic check and \texttt{python -m vault\_audit recover} for a canary
-run. The pilot profile is not in the repository. The raw canary result is
-\texttt{results/raw/edge-canary-off-1.json}; it contains no full passwords.
+The harness, the canary generator, and the raw canary result are at
+\url{\PaperGitHub}, commit \texttt{\PaperCommit}. The repository also holds a
+synthetic self-test that runs without a browser profile. The original profile
+is not in the repository, and the raw canary result contains no full passwords.

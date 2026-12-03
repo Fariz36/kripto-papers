@@ -1,4 +1,4 @@
-# Pilot on one author-owned Edge profile
+# Original profile run on one author-owned Edge profile
 
 Counts only. No usernames, URLs, or passwords are recorded.
 
@@ -10,7 +10,7 @@ Counts only. No usernames, URLs, or passwords are recorded.
 
 - Edge 158.0.4370.45, Windows 11 build 26300.
 - The initial inspection was taken before the policy change.
-- The ABE-off run is `pilot-edge-abe-off.json`.
-- The after-restore run is `pilot-edge-abe-on.json`.
+- The ABE-off run is `original-edge-abe-off.json`.
+- The after-restore run is `original-edge-abe-on.json`.
 - The three v10 rows that remained after restore show that ABE is not
   retroactive. The harness did not decrypt them because the profile was mixed.

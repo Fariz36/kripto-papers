@@ -4,12 +4,12 @@
 
 A Chromium profile contains a password database and the key material that
 protects it. On Windows, Edge encrypts the database with AES-256-GCM. The AES
-key is wrapped with the Data Protection API (DPAPI) and stored in a file named
-\texttt{Local State}. DPAPI derives the wrapping key from the logged-in Windows
+key is wrapped with the Data Protection API (DPAPI) and stored in the profile
+key file. DPAPI derives the wrapping key from the logged-in Windows
 account~\cite{microsoft_dpapi}. A process that runs as that account can call the
 same API and unwrap the key.
 
-The \texttt{Login Data} database stores one row per saved login. A row starts
+The login database stores one row per saved login. A row starts
 with a three-byte prefix. The \texttt{v10} prefix means the password is
 encrypted with the DPAPI-wrapped AES key. The \texttt{v20} prefix means the
 password is encrypted with a key that ABE protects. Section~II-B explains the
@@ -24,8 +24,8 @@ DPAPI layer and a user-level DPAPI layer, then checks the path of the calling
 process. A caller outside the browser install path does not receive the key. A
 file copy alone no longer yields the key.
 
-The protection has limits. The path check is a gate, not a cryptographic
-boundary. A process that runs inside the browser, or that can ask the service
+The protection has limits. The path check is a policy check. It does not form a
+cryptographic boundary. A process that runs inside the browser, or that can ask the service
 from the right path, can still receive the key. Google's own response to the
 first bypasses was that ABE would push attackers toward injection and memory
 scraping~\cite{bleeping_lumma}.
@@ -41,7 +41,7 @@ break AES or DPAPI. It reads the data after the browser decrypts it.
 
 Gen Digital analyzed Lumma and its 64-bit variant, Remus~\cite{gendigital_remus}.
 The malware injects a short shellcode into the browser, finds the encrypted
-\texttt{v20\_master\_key} in memory, and calls \texttt{CryptUnprotectMemory}
+v20 master key in memory, and calls \texttt{CryptUnprotectMemory}
 from inside the browser process. A SYSTEM token impersonation path is the
 fallback. In a separate report, Gen Digital shows that Chromium passwords are
 stored as \texttt{v20} blobs protected by the same key~\cite{gendigital_void}.
@@ -53,6 +53,28 @@ SYSTEM-DPAPI layer and then the user layer. It took about 16 hours per key and
 was assigned CVE-2025-34091. Unit 42 also reported a COM hijacking path,
 CVE-2025-34090.
 
+Table~\ref{tab:timeline} lists the sequence. The first bypass appeared about
+two months after ABE shipped.
+
+\begin{table}[t]
+\centering
+\caption{Timeline of ABE and the published bypasses.}
+\label{tab:timeline}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.16\columnwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.10\columnwidth}@{}}
+\toprule
+Date & Event & Source \\
+\midrule
+2024-07 & Chrome 127 ships ABE & \cite{chrome_abe} \\
+2024-09 & LummaC2 confirmed on Chrome 129 & \cite{bleeping_lumma} \\
+2024-10 & Elastic confirms Chrome 130 memory path & \cite{elastic_lumma} \\
+2025-06 & Unit 42 C4 oracle, CVE-2025-34091 & \cite{unit42_c4} \\
+2026-03 & Gen Digital reports v20 passwords & \cite{gendigital_void} \\
+2026-04 & Gen Digital reports Lumma and Remus key recovery & \cite{gendigital_remus} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \subsection{Related Work}
 
 Prior work on browser credential theft is mostly vendor research. Elastic
@@ -61,7 +83,32 @@ Digital analyzes the key-recovery path in Lumma and Remus~\cite{gendigital_remus
 Unit 42 analyzes the elevation service itself~\cite{unit42_c4}. These reports
 establish that ABE can be bypassed. They do not measure the file-copy path on
 one profile with ABE on and off, together with a known-credential control.
-This paper adds that measurement.
+This paper adds that measurement. Table~\ref{tab:related} compares the
+studies. The first three use malware samples or the elevation service. This
+paper uses a file-copy harness and a canary control.
+
+Silver et al. studied password managers and showed that autofill policy can
+expose many passwords to a remote attacker without user
+interaction~\cite{silver_pwmgr}. Their result concerns the input path, not the
+encrypted store. It shows that encryption at rest covers one part of the
+problem, not the whole manager.
+
+\begin{table}[t]
+\centering
+\caption{Prior ABE studies and this paper.}
+\label{tab:related}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.19\columnwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.18\columnwidth}@{}}
+\toprule
+Study & Focus & ABE state \\
+\midrule
+Elastic~\cite{elastic_lumma} & Lumma memory path & on \\
+Gen Digital~\cite{gendigital_remus} & Lumma and Remus key recovery & on \\
+Unit 42~\cite{unit42_c4} & Elevation service oracle & on \\
+This paper & File copy, original profile, canaries & on and off \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Terms}
 

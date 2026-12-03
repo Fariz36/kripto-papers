@@ -5,11 +5,11 @@
 - `raw/edge-canary-off-1.json`: 20 of 20 canary rows matched with ABE off.
   It contains per-row canary usernames, URLs, first four password characters,
   and a match boolean. It contains no full passwords.
-- `pilot-edge-abe-off.json`: count-only pilot, 96 of 96 non-empty rows
+- `original-edge-abe-off.json`: count-only run, 96 of 96 non-empty rows
   recovered with ABE off.
-- `pilot-edge-abe-on.json`: count-only pilot after restoring ABE, 93 v20 and
+- `original-edge-abe-on.json`: count-only run after restoring ABE, 93 v20 and
   3 v10 rows.
-- `pilot.md`: the pilot timeline and counts.
+- `original-profile.md`: the run timeline and counts.
 
 ## Not evidence
 
