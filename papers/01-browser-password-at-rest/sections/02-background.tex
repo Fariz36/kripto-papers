@@ -59,9 +59,14 @@ cost and the detection risk rise. The session boundary does not change.
 
 \subsection{Related Work}
 
-\todo{Add a short table of three prior studies: vendor reports on infostealers,
-measurement papers on browser credential storage, and the Chrome ABE
-announcement. State the gap in one sentence.}
+Prior work on browser credential theft is mostly vendor research. Elastic
+analyzes the memory path in Lumma and other
+families~\cite{elastic_lumma}. Gen Digital analyzes the key-recovery path in
+Lumma and Remus~\cite{gendigital_remus}. Unit 42 analyzes the elevation
+service itself~\cite{unit42_c4}. These reports establish that ABE can be
+bypassed. They do not measure the file-copy path across two browsers and four
+configurations with a common threat model. This paper adds that measurement.
+It separates the file-copy adversary from the same-user injector.
 
 \subsection{Terms}
 

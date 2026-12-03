@@ -21,6 +21,25 @@ Neither adversary has administrator rights, changes the boot chain, or uses a
 kernel or hardware attack. A remote attacker who never runs code on the host is
 out of scope.
 
+\subsection{ABE On and Off}
+
+Comparing an old browser with a new one confounds the ABE change with every
+other change. Chrome has a policy that disables ABE on the same
+version:\footnote{The policy is
+\texttt{HKLM\textbackslash Software\textbackslash Policies\textbackslash
+Google\textbackslash Chrome\textbackslash
+ApplicationBoundEncryptionEnabled}. A value of 0 disables ABE. A value of 1
+or an unset value enables it.}
+\begin{quote}
+\texttt{ApplicationBoundEncryptionEnabled = 0}
+\end{quote}
+The policy is not retroactive. We create the ABE-off profile after we set the
+policy, and we restore the policy after the cell. The harness reads the
+\texttt{v10} or \texttt{v20} prefix in \texttt{Login Data} to confirm which
+scheme the profile uses. If the ABE-on profile still contains \texttt{v10}
+rows, the password store is not ABE-protected on that Chrome version, and we
+record that result instead of changing the claim.
+
 \subsection{Harness}
 
 The harness has three commands. The \texttt{inspect} command lists the profile
