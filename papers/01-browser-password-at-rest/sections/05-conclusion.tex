@@ -1,0 +1,17 @@
+\section{Conclusion}
+
+\todo{Answer RQ1 and RQ2 in two short paragraphs with the numbers from
+Tables II and IV. State which store gave up its secrets fastest and how much
+ABE added.}
+
+The case study answers RQ3. ABE is not enough. It blocks the file-copy path,
+and that is worth having: a stolen disk image or a copied profile no longer
+yields the key. It does not block a process that runs inside Chrome. LummaC2
+showed the memory path in 2024, and Gen Digital showed the key-recovery path in
+2026. Unit 42 showed that the elevation service itself can be attacked with a
+padding oracle, without administrator rights. ABE raises the cost and the
+detection risk. It does not change the session boundary.
+
+\todo{Add one sentence on what a user should do. Add one sentence on future
+work: a memory-injection experiment, a mitigation that changes the session
+boundary, or a comparison with a hardware-backed password manager.}

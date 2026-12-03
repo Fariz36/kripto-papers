@@ -1,0 +1,27 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[node distance=11mm and 13mm]
+  \node[client, minimum width=38mm] (profile) {Browser profile\\
+    \footnotesize Login Data, Local State,\\key4.db, logins.json};
+  \node[server, right=of profile, minimum width=36mm] (protect) {Protection layer\\
+    \footnotesize DPAPI, ABE service,\\NSS key database};
+  \node[storage, right=of protect, minimum width=34mm] (harness) {Defensive harness\\
+    \footnotesize inspect, recover, verify};
+  \node[box, right=of harness, minimum width=28mm] (evidence) {Evidence\\
+    \footnotesize raw JSON, timing};
+
+  \node[adversary, above=16mm of profile, minimum width=44mm] (adv)
+    {Same-user adversary\\\footnotesize no administrator rights};
+
+  \draw[flow] (adv.south) -- node[right, note] {reads files} (profile.north);
+  \draw[flow] (adv.east) -| node[pos=0.25, above, note] {calls API}
+    (protect.north);
+  \draw[flow] (profile) -- node[above, note] {ciphertext} (protect);
+  \draw[flow] (protect) -- node[above, note] {key} (harness);
+  \draw[flow] (harness) -- node[above, note] {result} (evidence);
+\end{tikzpicture}
+\caption{Measurement path for one browser store. The adversary and the
+harness run in the same user session. The harness reads only the canary
+profile that it created.}
+\label{fig:architecture}
+\end{figure*}

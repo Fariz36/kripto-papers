@@ -1,0 +1,74 @@
+\section{Background}
+
+\subsection{Encryption at Rest in Browsers}
+
+A browser profile contains a password database and the key material that
+protects it. On Windows, Chromium-based browsers encrypt the database with
+AES-256-GCM. The AES key is wrapped with the Data Protection API (DPAPI) and
+stored in a file named \texttt{Local State}. DPAPI derives the wrapping key
+from the logged-in Windows account~\cite{microsoft_dpapi}. A process that runs
+as that account can call the same API and unwrap the key.
+
+Firefox uses the Network Security Services (NSS) key database. The file
+\texttt{key4.db} holds the encryption key. The file \texttt{logins.json} holds
+the encrypted credentials. A Primary Password encrypts the NSS key database
+with a password-derived key.
+
+\subsection{App-Bound Encryption and Its Limits}
+
+Chrome 127 added App-Bound Encryption (ABE)~\cite{chrome_abe}. ABE encrypts
+the profile key twice with DPAPI, first as the user and then as the SYSTEM
+account. A privileged elevation service removes the layers and checks the path
+of the calling process. Only a caller that runs from the Chrome install path
+receives the key. Google started with cookies and said that later releases
+would extend the protection to passwords and payment data. By 2026, Chrome
+passwords are stored as \texttt{v20} blobs protected by the same key
+\cite{gendigital_void}.
+
+ABE blocks a file copy. It does not block a process that runs inside Chrome.
+The published bypasses follow two paths.
+
+\textbf{Memory scraping.} LummaC2 spawns a Chrome process and scans
+\texttt{chrome.dll} for the \texttt{CookieMonster} component. It then reads
+the decrypted cookies from the process memory~\cite{elastic_lumma}. Elastic
+confirmed this on Chrome 130.0.6723.70. Independent researchers had already
+confirmed a LummaC2 bypass on Chrome 129 in September
+2024~\cite{bleeping_lumma}. The attack does not break AES or DPAPI. It avoids
+them by reading the data after Chrome decrypts it.
+
+\textbf{Key recovery inside the browser.} Gen Digital analyzed Lumma and its
+64-bit variant, Remus. The malware injects a short shellcode into the browser,
+finds the encrypted \texttt{v20\_master\_key} in memory, and calls
+\texttt{CryptUnprotectMemory} from inside the browser process. The key is
+protected with the \texttt{CRYPTPROTECTMEMORY\_SAME\_PROCESS} flag, so the call
+must come from the same process~\cite{gendigital_remus}. A SYSTEM token
+impersonation path is the fallback.
+
+Unit 42 found a third path that needs no injection and no administrator
+rights. A padding oracle in the elevation service leaks whether a modified
+DPAPI blob has valid padding. The attack decrypts the outer SYSTEM-DPAPI layer
+and then the user layer. It took about 16 hours per key and was assigned
+CVE-2025-34091~\cite{unit42_c4}. Unit 42 also reported a COM hijacking path,
+CVE-2025-34090.
+
+Google's own response to the first bypasses was that ABE would push attackers
+toward injection and memory scraping~\cite{bleeping_lumma}. That is what
+happened. The lesson for this paper is not that ABE is useless. It is that ABE
+moves the attack from a file copy to a code-injection or memory-read step. The
+cost and the detection risk rise. The session boundary does not change.
+
+\subsection{Related Work}
+
+\todo{Add a short table of three prior studies: vendor reports on infostealers,
+measurement papers on browser credential storage, and the Chrome ABE
+announcement. State the gap in one sentence.}
+
+\subsection{Terms}
+
+\textbf{Encryption at rest} means encryption of stored data with a key that
+the storage system can obtain without a user secret. \textbf{Recovery} means
+turning stored ciphertext back into a plaintext username and password. A
+\textbf{canary credential} is a test login that the harness creates and that
+no real service accepts. A \textbf{file-copy adversary} reads profile files and
+calls OS APIs as the logged-in user. A \textbf{same-user injector} also writes
+into another process that runs as the same user.

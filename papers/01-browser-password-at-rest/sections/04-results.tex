@@ -1,0 +1,139 @@
+\section{Results and Analysis}
+
+\subsection{Setup}
+
+Table~\ref{tab:setup} lists the test environment. All runs use the same
+virtual machine and the same canary list. We restore a snapshot before each
+cell.
+
+\begin{table}[t]
+\centering
+\caption{Test environment for the recovery matrix.}
+\label{tab:setup}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.30\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Item & Value \\
+\midrule
+Operating system & Windows 11 build \todo{XXXXX} \\
+CPU & \todo{model, cores} \\
+Memory & \todo{GiB} \\
+Browsers & Chrome \todo{ver}, Chromium 126, Firefox \todo{ver} \\
+Credentials per profile & 20 canary logins \\
+Runs per cell & 3 \\
+Timer & \texttt{perf\_counter} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Metrics}
+
+The primary metric is recovery success for T1. The secondary metrics are the
+time to the first credential, the time to all credentials, the bytes read, and
+the number of user prompts. A run that needs a user prompt is a failure for the
+automated adversary, and we report it separately.
+
+\subsection{Our Measurement: The File-Copy Path}
+
+Table~\ref{tab:recovery} reports the recovery matrix for T1.
+Table~\ref{tab:hardening} reports the cost of each defense.
+
+\begin{table}[t]
+\centering
+\caption{Recovery matrix for the file-copy adversary (T1). Time is the median
+over three fresh profiles.}
+\label{tab:recovery}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+Browser & Protection & Success & Time (s) \\
+\midrule
+Chrome \todo{ver} & DPAPI + ABE & \todo{--} & \todo{--} \\
+Chromium 126 & DPAPI & \todo{--} & \todo{--} \\
+Firefox \todo{ver} & NSS & \todo{--} & \todo{--} \\
+Firefox + Primary Password & NSS + password & \todo{--} & \todo{--} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Published Bypasses: The Same-User Injector}
+
+Table~\ref{tab:bypass} lists the published ABE bypasses. These results come
+from malware analyses and from a responsible-disclosure study. We did not run
+the malware.
+
+\begin{table*}[t]
+\centering
+\caption{Published ABE bypasses. Each row names the study, the technique, and
+the reported result.}
+\label{tab:bypass}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
+\toprule
+Family or study & Technique & Privilege & Chrome & Reported result \\
+\midrule
+LummaC2~\cite{bleeping_lumma,elastic_lumma} & Spawn Chrome, scan
+\texttt{chrome.dll} for \texttt{CookieMonster}, read memory & User & 129 to
+130 & Cookies recovered \\
+Lumma and Remus~\cite{gendigital_remus} & Inject shellcode, decrypt
+\texttt{v20\_master\_key} in memory; SYSTEM fallback & User & 2026 builds &
+ABE key recovered \\
+Unit 42~\cite{unit42_c4} & Padding oracle on the elevation service; COM
+hijacking & Low & 2025 & Key in about 16 h \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Cost added by each defense for T1, relative to the unprotected store
+on the same browser.}
+\label{tab:hardening}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.24\columnwidth}rr>{\raggedright\arraybackslash}X@{}}
+\toprule
+Defense & Added time & Added steps & Residual risk \\
+\midrule
+ABE & \todo{--} & \todo{--} & \todo{one sentence} \\
+Primary Password & \todo{--} & \todo{--} & \todo{one sentence} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The 2024 confirmations used cookies. Chrome passwords now use the same
+\texttt{v20} key~\cite{gendigital_void}. A bypass that recovers the key
+therefore applies to saved passwords as well, not only to cookies.
+
+\subsection{Analysis}
+
+\todo{Write the analysis. Answer the three questions with the numbers from
+Tables II and IV. Then use Table III to answer RQ3. State the main result:
+ABE blocks T1 but not T2.}
+
+The two tables answer different questions. Table~\ref{tab:recovery} shows what
+a file copy can do. Table~\ref{tab:bypass} shows what a same-user injector can
+do. ABE moves the attacker from the first table to the second. That is a real
+gain: the attacker needs injection or a 16-hour oracle, and both are noisier
+than copying a file. It is not a boundary: the attacker still runs in the
+user's session, and the key still exists in memory while Chrome is open.
+
+\subsection{Limitations}
+
+Our measurement covers T1 on one Windows build and one hardware class. It does
+not cover T2. The case study covers T2, but the sources differ in quality. One is a vendor
+analysis, one is a responsible-disclosure study, and one is a news report that
+cites independent researchers. We label each source in Table~\ref{tab:bypass}.
+
+The canary profile is small. A real profile may have more entries and a
+different access pattern. The harness uses documented APIs and does not inject
+code, so the measured T1 time is a lower bound for a real infostealer.
+
+\subsection{Reproducibility}
+
+The code, the canary generator, and the raw results are at
+\url{\PaperGitHub}, commit \texttt{\PaperCommit}. Run \texttt{make smoke} for
+a 60-second check and \texttt{make bench} for the full matrix. The repository
+records the VM image hash, the browser versions, and the seed for each run.

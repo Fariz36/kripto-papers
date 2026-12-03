@@ -1,0 +1,50 @@
+\documentclass[10pt,conference]{IEEEtran}
+
+% Paper 3: private fraud lookup with keyword PIR.
+% Build from this directory with: tectonic -X compile main.tex
+
+\input{../../shared/preamble.tex}
+\input{metadata.tex}
+
+\hypersetup{
+  pdftitle={\PaperTitle},
+  pdfauthor={\AuthorName},
+  pdfsubject={IF4020 Kriptografi, Semester I 2026/2027}
+}
+
+\begin{document}
+
+\title{\PaperTitle}
+
+\author{
+\IEEEauthorblockN{\AuthorName}
+\IEEEauthorblockA{
+\textit{\AuthorAffiliation}\\
+\textit{\AuthorDepartment}\\
+\AuthorAddress\\
+\AuthorEmailITB, \AuthorEmailGmail}
+}
+
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\input{sections/00-abstract}
+\end{abstract}
+
+\begin{IEEEkeywords}
+private information retrieval, homomorphic encryption, BFV, keyword PIR, caller ID, privacy, measurement
+\end{IEEEkeywords}
+
+\input{sections/01-introduction}
+\input{sections/02-background}
+\input{sections/03-design}
+\input{sections/04-results}
+\input{sections/05-conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\input{sections/90-statement}
+
+\end{document}

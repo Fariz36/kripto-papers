@@ -1,0 +1,86 @@
+# House word list. Tab-separated. One entry per line.
+# Format: avoid <TAB> use <TAB> severity <TAB> note
+# severity: error = hard fail, warn = review in context
+# This list adds to the unslop scanners. It does not replace them.
+leverage	use	error	jargon
+leveraging	using	error	jargon
+utilize	use	error	jargon
+utilizes	uses	error	jargon
+utilization	use	error	nominalization
+facilitate	help	error	jargon
+facilitates	helps	error	jargon
+demonstrate	show	error	longer form
+demonstrates	shows	error	longer form
+approximately	about	warn	plain word
+sufficient	enough	warn	plain word
+additional	more	warn	plain word
+prior to	before	warn	plain word
+subsequent to	after	warn	plain word
+in order to	to	warn	wordy
+due to the fact that	because	warn	wordy
+it should be noted that		delete	throat-clearing
+it is important to note		delete	throat-clearing
+it is worth mentioning		delete	throat-clearing
+in today's		delete	throat-clearing
+robust	state the property	error	vague
+seamless		delete	marketing
+comprehensive	state the coverage	error	vague
+powerful	state the metric	error	vague
+promising	state the result	error	vague
+novel	new	error	hype unless proved
+revolutionary	new	error	hype
+cutting-edge	current	error	hype
+state-of-the-art	baseline	error	vague
+world-class		delete	marketing
+game-changing		delete	marketing
+transformative		delete	marketing
+significant	state the test and effect	error	vague
+significantly	state the test and effect	error	vague
+optimal	best measured	error	vague unless proved
+optimize	improve	error	name the metric
+optimizes	improves	error	name the metric
+various	list the items	error	vague
+several	give the count	error	vague
+myriad	many	warn	vague
+plethora	many	warn	vague
+delve	examine	error	jargon
+landscape	field	error	jargon
+realm	area	error	jargon
+paradigm	model	warn	jargon
+ecosystem	system	warn	jargon
+cornerstone	basis	warn	hype
+testament to	shows	warn	hype
+pivotal	important	error	hype
+crucial	important	error	hype
+crucially		delete	emphasis
+notably		delete	emphasis
+arguably		delete	hedge
+potentially	state the condition	warn	hedge
+may	can	warn	be precise
+should	must	error	hides a decision
+etc.	list the items	error	vague
+e.g.	for example	error	plain word
+i.e.	that is	error	plain word
+&	and	error	body text
+via	through	error	plain word
+whilst	while	error	plain word
+amongst	among	error	plain word
+furthermore	also	warn	connective
+moreover	also	warn	connective
+additionally	also	warn	connective
+however	but	warn	use at most once per page
+thus	therefore	warn	use at most once per page
+hence	therefore	warn	use at most once per page
+thereby		delete	warn	wordy
+whereby		delete	warn	wordy
+in terms of	for	warn	wordy
+with respect to	for	warn	wordy
+a total of	give the number	warn	wordy
+in the event that	if	warn	wordy
+at the end of the day		delete	error	idiom
+rule of thumb		delete	error	idiom
+game changer		delete	error	idiom
+moving the needle		delete	error	idiom
+low-hanging fruit		delete	error	idiom
+deep dive	examine	error	jargon
+circle back	return	error	jargon

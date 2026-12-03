@@ -1,0 +1,73 @@
+\documentclass[10pt,conference]{IEEEtran}
+
+% ============================================================================
+% Template LaTeX Tugas Makalah IF4020 Kriptografi (Semester I 2026/2027)
+% Sesuai ketentuan: IEEE Conference, 2 kolom, Times New Roman 10pt, spasi 1,
+% 6-10 halaman, dua email (@std.stei.itb.ac.id dan @gmail.com).
+% ============================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx} % Times New Roman font
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\begin{document}
+
+\title{Judul Makalah Kriptografi: Solusi Persoalan Keamanan Riil beserta Evaluasi Eksperimental}
+
+\author{
+\IEEEauthorblockN{Nama Lengkap Mahasiswa}
+\IEEEauthorblockA{
+\textit{Program Studi Teknik Informatika}\\
+\textit{Sekolah Teknik Elektro dan Informatika, Institut Teknologi Bandung}\\
+Jl. Ganesha 10, Bandung 40132, Indonesia\\
+1352XXXX@std.stei.itb.ac.id, alamat.aktif@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+Abstrak merangkum latar belakang persoalan keamanan riil, kontribusi/solusi kriptografi yang diusulkan, metode implementasi serta skenario pengujian, temuan kuantitatif/kualitatif utama dari eksperimen, dan kesimpulan singkat (umumnya 150--250 kata).
+\end{abstract}
+
+\begin{IEEEkeywords}
+kriptografi, kata kunci kedua, kata kunci ketiga, evaluasi kinerja, keamanan informasi
+\end{IEEEkeywords}
+
+\section{Pendahuluan}
+Bagian ini menjelaskan konteks persoalan keamanan riil yang dihadapi, mengapa pendekatan standar belum memadai pada skenario tersebut, rumusan masalah, batasan masalah, serta \textbf{kontribusi utama} makalah ini.
+
+\section{Landasan Teori}
+Uraikan konsep dan landasan matematis kriptografi yang relevan secara ringkas dan presisi (tanpa menyalin mentah isi slide kuliah). Tekankan aspek algoritma/protokol spesifik yang melampaui materi dasar perkuliahan.
+
+\section{Analisis Masalah dan Rancangan Solusi}
+Jelaskan model ancaman (\textit{threat model}), arsitektur sistem yang dirancang, alur protokol/algoritma (pembangkitan kunci, enkripsi/penandatanganan, dekripsi/verifikasi), dan keputusan teknis implementasi. Ingat: \textit{kode program penuh tidak perlu dilampirkan} di dalam makalah.
+
+% Contoh gambar 2 kolom (diperbolehkan untuk diagram arsitektur/grafik besar):
+% \begin{figure*}[t]
+%   \centering
+%   \includegraphics[width=0.85\textwidth]{../experiments/figures/architecture.png}
+%   \caption{Arsitektur solusi kriptografi yang diusulkan.}
+%   \label{fig:arch}
+% \end{figure*}
+
+\section{Eksperimen dan Analisis Hasil}
+Paparkan lingkungan pengujian (spesifikasi perangkat keras/perangkat lunak, dataset uji), metrik evaluasi (misalnya waktu eksekusi, \textit{throughput}, ukuran kunci/\textit{ciphertext}, ketahanan terhadap serangan, atau uji statistik), tabel/grafik hasil pengujian, dan analisis mendalam atas temuan tersebut.
+
+\section{Kesimpulan dan Saran}
+Rangkum jawaban atas rumusan masalah berdasarkan bukti eksperimen serta saran pengembangan lebih lanjut.
+
+\begin{thebibliography}{00}
+\bibitem{ref1}
+N. Penulis, ``Judul artikel jurnal atau konferensi,'' \textit{Nama Jurnal/Prosiding}, vol. X, no. Y, pp. 1--10, Tahun.
+
+\bibitem{ref_web}
+Nama Institusi/Penulis, ``Judul halaman atau dokumen daring,'' Tahun. [Online]. Tersedia: \url{https://contoh-domain.org/dokumen}. [Diakses: 10 Desember 2026, pukul 19.30 WIB].
+\end{thebibliography}
+
+\end{document}

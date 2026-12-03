@@ -1,0 +1,52 @@
+\section{Design and Implementation}
+
+\subsection{Threat Model}
+
+The server is honest but curious. It follows the protocol and records what it
+sees. The network is a passive observer. The client is honest. A malicious
+client and a colluding server are out of scope.
+
+The server sees the client address, the query time, the request size, the
+response size, and the query rate. Under the BFV parameters and the ring
+learning with errors assumption, it does not see the keyword. The client may
+learn more than one row, because keyword PIR is asymmetric. Section IV tests
+what the timing reveals.
+
+\subsection{System}
+
+We use the Apple example service and the Apple Swift homomorphic encryption
+library on Linux. A generator creates a synthetic fraud list. The service
+processes the list into PIR parameters. A client harness sends present, absent,
+and repeated queries. Figure~\ref{fig:flow} shows the path.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=7mm]
+  \node[client, minimum width=36mm] (client) {Client\\
+    \footnotesize encrypt keyword, decrypt row};
+  \node[server, below=of client, minimum width=36mm] (server) {PIR service\\
+    \footnotesize evaluate on ciphertext};
+  \node[storage, below=of server, minimum width=36mm] (db) {Sharded database\\
+    \footnotesize synthetic fraud list};
+  \draw[flow] (client) -- node[right, note] {encrypted query} (server);
+  \draw[flow] (server) -- node[right, note] {encrypted row} (client);
+  \draw[dataflow] (server) -- (db);
+\end{tikzpicture}
+\caption{Keyword PIR query flow. The server evaluates the query without the
+decryption key. The response is one encrypted row or one encrypted bucket.}
+\label{fig:flow}
+\end{figure}
+
+\subsection{Metrics and Method}
+
+We record the client encrypt time, the server evaluation time, the client
+decrypt time, the total latency, the request and response size, and the peak
+memory. We run 20 queries per cell with a recorded seed. For the timing test,
+we send 100 repeated queries and train a small classifier on the timing
+features.
+
+\subsection{Baselines}
+
+We compare with a plaintext SQLite lookup, a SHA-256 bucket lookup, and a
+trivial PIR that downloads the full database. The first is the cost lower
+bound and the leakage upper bound. The last is the bandwidth upper bound.

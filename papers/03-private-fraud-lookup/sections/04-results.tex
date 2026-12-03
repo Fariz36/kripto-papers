@@ -1,0 +1,68 @@
+\section{Results and Analysis}
+
+\subsection{Setup}
+
+Table~\ref{tab:setup} lists the test environment. The database is synthetic.
+Each row has a random phone number and a fraud label. The seed is recorded in
+the repository.
+
+\begin{table}[t]
+\centering
+\caption{Test environment and database.}
+\label{tab:setup}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Value \\
+\midrule
+CPU & \todo{model, cores} \\
+Memory & \todo{GiB} \\
+OS & \todo{version} \\
+Swift & \todo{version} \\
+Records & 10,000 and 100,000 \\
+Shards & 1, 4, 16 \\
+Queries per cell & 20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Results}
+
+Table~\ref{tab:cost} reports the latency and the response size. A dash means
+the run is not complete.
+
+\begin{table*}[t]
+\centering
+\caption{Median query latency and response size. Each cell is the median of 20
+queries.}
+\label{tab:cost}
+\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Records & Shards & Encrypt (ms) & Evaluate (ms) & Decrypt (ms) & Total (ms) & Response (KiB) \\
+\midrule
+10,000 & 1 & \todo{--} & \todo{--} & \todo{--} & \todo{--} & \todo{--} \\
+10,000 & 4 & \todo{--} & \todo{--} & \todo{--} & \todo{--} & \todo{--} \\
+100,000 & 1 & \todo{--} & \todo{--} & \todo{--} & \todo{--} & \todo{--} \\
+100,000 & 4 & \todo{--} & \todo{--} & \todo{--} & \todo{--} & \todo{--} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\todo{Write the analysis. Answer the three questions. Report the timing
+classifier AUC and its confidence interval. Report one negative or surprising
+result, for example that the response size is flat but the server memory is
+not.}
+
+\subsection{Limitations}
+
+The test runs on one Linux machine, not on a phone. The synthetic list may not
+match a real fraud list. The timing classifier is simple, so a stronger
+classifier may find more leakage. The Apple example is not a production
+service.
+
+\subsection{Reproducibility}
+
+The database generator, the client harness, and the raw results are at
+\url{\PaperGitHub}, commit \texttt{\PaperCommit}. Run \texttt{make smoke} for
+one query and \texttt{make bench} for the full matrix.

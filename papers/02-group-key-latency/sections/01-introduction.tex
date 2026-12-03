@@ -1,0 +1,30 @@
+\section{Introduction}
+
+A group call needs one key that every member shares. On a fast link, the
+protocol can take more than one round trip without a visible delay. On a narrowband
+link, every round trip costs hundreds of milliseconds or more. The protocol
+choice then matters more than the cipher speed.
+
+Two designs are common. Sender Keys gives each member a symmetric chain key and
+distributes it to every other member over a pairwise channel~\cite{chase2020}.
+Messaging Layer Security (MLS) builds a tree of keys and updates the group in
+logarithmic rounds~\cite{rfc9420}. A post-quantum (PQ) upgrade adds a
+key-encapsulation mechanism such as ML-KEM~\cite{fips203}.
+
+This paper measures the three designs on the same harness and the same link
+model. We ask three questions.
+\begin{description}
+\item[RQ1] How does setup time scale with group size for Sender Keys, MLS, and
+a PQ-hybrid MLS prototype?
+\item[RQ2] Which cost dominates on a narrowband link: cryptographic
+operations, round trips, or message bytes?
+\item[RQ3] How do packet loss and group churn change setup and rekey time?
+\end{description}
+
+The contributions are a small open harness, a measured comparison across four
+group sizes and three link profiles, and a cost breakdown that separates
+crypto time from network time.
+
+\todo{Add the main findings with numbers after the experiments. State what the
+paper does not cover: real phones, production Signal, and a standard PQ MLS
+ciphersuite.}

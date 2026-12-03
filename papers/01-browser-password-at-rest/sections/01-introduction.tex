@@ -1,0 +1,46 @@
+\section{Introduction}
+
+A browser password manager stores saved credentials in an encrypted database
+on disk. The encryption protects the database when an attacker copies files
+from a powered-off machine. It does not protect the database when the attacker
+runs code as the logged-in user. Infostealer malware runs in that session and
+reads the same files that the browser reads.
+
+Google tried to close this gap with App-Bound Encryption (ABE) in Chrome
+127~\cite{chrome_abe}. ABE adds a privileged service that releases the profile
+key only to a process that runs from the Chrome install path. A file copy
+alone no longer yields the key. The protection did not last long. In September
+2024, independent researchers confirmed that LummaC2 bypassed ABE on Chrome
+129~\cite{bleeping_lumma}. Elastic Security Labs later showed that Lumma reads
+decrypted cookies from Chrome's memory~\cite{elastic_lumma}. In 2025, Unit 42
+found a low-privileged padding-oracle bypass in the same elevation service
+(CVE-2025-34091)~\cite{unit42_c4}.
+
+These results frame the question of this paper. Encryption at rest can raise
+the cost of a file-copy attack. It cannot stop an adversary who shares the
+user's session and can inject code into the browser. We measure the file-copy
+path and we study the published bypasses. The two results together show that
+ABE is a useful obstacle, not a boundary.
+
+This paper makes three contributions.
+\begin{itemize}
+\item A defensive measurement harness that creates its own canary profile and
+never touches a real account.
+\item A recovery matrix for three browser stores, with and without ABE and a
+Firefox Primary Password.
+\item A case study of LummaC2 and the Unit 42 padding oracle that explains why
+ABE is not sufficient against a same-user adversary.
+\end{itemize}
+
+We ask three questions.
+\begin{description}
+\item[RQ1] Which browser password stores can a file-copy adversary decrypt,
+and how long does recovery take?
+\item[RQ2] How much does ABE raise the cost of that file-copy attack?
+\item[RQ3] What remains after ABE, given the published injection and
+memory-scraping bypasses?
+\end{description}
+
+\todo{Add the main findings with numbers after the experiments. Add one
+sentence that states what the paper does not cover: live malware execution and
+a memory-injection experiment.}

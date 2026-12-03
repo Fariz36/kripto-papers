@@ -1,0 +1,23 @@
+# Build output
+build/
+papers/*/main.pdf
+papers/*/main.aux
+papers/*/main.bbl
+papers/*/main.blg
+papers/*/main.log
+papers/*/main.out
+papers/*/main.toc
+papers/*/main.synctex.gz
+
+# Local tools
+shared/tools/unslop/
+
+# Experiment output that should stay out of git
+experiments/*/results/raw/*.bin
+experiments/*/results/raw/*.zip
+experiments/*/data/generated/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp

@@ -1,0 +1,84 @@
+\section{Results and Analysis}
+
+\subsection{Setup}
+
+Table~\ref{tab:links} lists the link profiles. Table~\ref{tab:setup} lists the
+test machine and the software versions.
+
+\begin{table}[t]
+\centering
+\caption{Link profiles. RTT is the round-trip time.}
+\label{tab:links}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Link & RTT & Downlink & Uplink & Loss \\
+ & (ms) & (kbps) & (kbps) & (\%) \\
+\midrule
+LAN & 1 & 1000000 & 1000000 & 0 \\
+EDGE & 300 & 384 & 128 & 2 \\
+NB-IoT & 1500 & 25 & 25 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Test machine and software.}
+\label{tab:setup}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Value \\
+\midrule
+CPU & \todo{model, cores} \\
+Memory & \todo{GiB} \\
+OS & \todo{version} \\
+MLS library & OpenMLS \todo{version} \\
+PQ library & \todo{name, version} \\
+Runs per cell & 20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Results}
+
+Table~\ref{tab:latency} reports setup time and bytes. A dash means the run is
+not complete.
+
+\begin{table*}[t]
+\centering
+\caption{Median setup time and bytes per member. Each cell is the median of 20
+runs.}
+\label{tab:latency}
+\footnotesize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Protocol & Link & 2 members & 8 members & 32 members & 64 members \\
+\midrule
+Sender Keys & LAN & \todo{--} & \todo{--} & \todo{--} & \todo{--} \\
+MLS & LAN & \todo{--} & \todo{--} & \todo{--} & \todo{--} \\
+PQ-MLS & LAN & \todo{--} & \todo{--} & \todo{--} & \todo{--} \\
+Sender Keys & NB-IoT & \todo{--} & \todo{--} & \todo{--} & \todo{--} \\
+MLS & NB-IoT & \todo{--} & \todo{--} & \todo{--} & \todo{--} \\
+PQ-MLS & NB-IoT & \todo{--} & \todo{--} & \todo{--} & \todo{--} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\todo{Write the analysis. Separate crypto time from network time. Answer the
+three questions. Report one negative or surprising result, for example that
+the PQ cost is smaller than expected.}
+
+\subsection{Limitations}
+
+The Sender Keys implementation is a clean-room version, not the Signal
+production client. The PQ path is a prototype, not a standard MLS ciphersuite.
+The link model is a model, not a real network. The test runs on one CPU, so the
+phone cost is an estimate.
+
+\subsection{Reproducibility}
+
+The code and the raw results are at \url{\PaperGitHub}, commit
+\texttt{\PaperCommit}. Run \texttt{make smoke} for a two-member session and
+\texttt{make bench} for the full matrix.

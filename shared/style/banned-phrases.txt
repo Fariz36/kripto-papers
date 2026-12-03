@@ -1,0 +1,58 @@
+# Banned phrase patterns for the prose linter.
+# Format: severity <TAB> regular expression <TAB> note
+# severity: error = hard fail, warn = review in context
+# Patterns are case-insensitive. Do not add a pattern without a false-positive test.
+error	\bit is not just\b	negative parallelism
+error	\bnot only\b.{0,80}\bbut also\b	negative parallelism
+error	\bnot merely\b	negative parallelism
+error	\bno [a-z]+, no [a-z]+, just\b	negative parallelism
+error	stands? as a testament	hype
+error	plays? a (vital|crucial|key|pivotal) role	hype
+error	\bin today'?s\b	throat-clearing
+error	\blet us dive\b	throat-clearing
+error	\bhere'?s the thing\b	throat-clearing
+error	\bat the end of the day\b	idiom
+error	\bgame[- ]changer\b	hype
+error	\bcutting[- ]edge\b	hype
+error	\bstate[- ]of[- ]the[- ]art\b	hype
+error	\bworld[- ]class\b	hype
+error	\bseamless(ly)?\b	marketing
+error	\brevolutionary\b	hype
+error	\btransformative\b	hype
+error	\bdelve(s|d)? into\b	jargon
+error	\bthe realm of\b	jargon
+error	\bnavigate (the )?(challenges|complexity|uncertainty)\b	jargon
+error	\bunlock (the )?(potential|power|value)\b	marketing
+error	\bempower(s|ed|ing)?\b	marketing
+error	\bever[- ]evolving\b	hype
+error	\bever[- ]changing\b	hype
+error	\bin the ever\b	hype
+error	\ba myriad of\b	vague
+error	\ba plethora of\b	vague
+error	\bit goes without saying\b	throat-clearing
+error	\bneedless to say\b	throat-clearing
+error	\there is no doubt\b	overclaim
+error	\bthe fact that\b	wordy
+warn	\ba number of\b	give the count
+warn	\bthe majority of\b	give the percentage
+warn	\ba wide range of\b	give the range
+warn	\bin terms of\b	wordy
+warn	\bwith respect to\b	wordy
+warn	\bis able to\b	can
+warn	\bhas the ability to\b	can
+warn	\bmake use of\b	use
+warn	\take into account\b	consider
+warn	\bas a matter of fact\b	delete
+warn	\bfor all intents and purposes\b	delete
+warn	\bin conclusion\b	conclusion section
+warn	\bin summary\b	summary section
+warn	\bit can be seen that\b	delete
+warn	\bit is clear that\b	delete
+warn	\bobviously\b	delete
+warn	\bclearly\b	delete
+warn	\bbasically\b	delete
+warn	\bactually\b	delete
+warn	\breally\b	delete
+warn	\bvery\b	delete
+warn	\bquite\b	delete
+warn	\brather\b	delete

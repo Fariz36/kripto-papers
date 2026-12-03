@@ -1,0 +1,41 @@
+\section{Background}
+
+\subsection{Private Information Retrieval}
+
+Private information retrieval (PIR) lets a client read one row from a server
+database without telling the server which row it read. A trivial PIR downloads
+the whole database. A homomorphic PIR encrypts the index or the keyword and
+lets the server compute on the ciphertext.
+
+\subsection{BFV}
+
+The Brakerski-Fan-Vercauteren (BFV) scheme is a leveled HE scheme based on ring
+learning with errors~\cite{brakerski2012}. A ciphertext holds a vector of
+integers modulo a plaintext modulus. The server can add and multiply
+ciphertexts without the key. Apple's library uses BFV and documents that the
+client must not return the decryption result or the noise budget to the
+server, because BFV is not IND-CCA secure.
+
+\subsection{Keyword PIR}
+
+A keyword PIR database maps a keyword, here a phone number, to a value, here a
+fraud label. To keep the query small, the server hashes each keyword into a
+cuckoo hash table with two or more candidate buckets. The client encrypts the
+bucket index, and the server returns the encrypted bucket. The client decrypts
+the bucket and selects the row. Sharding splits the database into smaller
+tables, which reduces the response size but adds a parameter and a routing
+step.
+
+\subsection{Apple Live Caller ID Lookup}
+
+The open example has two parts. A service processes a keyword-value database
+into a set of PIR parameters and shards. A client fetches the parameters,
+encrypts the query, sends it, and decrypts the response. The system is
+asymmetric: the client can learn more than the one row it asked for, as in
+trivial PIR.
+
+\subsection{Related Work}
+
+\todo{Add three prior PIR measurements, for example Spiral and one production
+deployment. End with one sentence that states the gap: an independent,
+step-by-step measurement of the open Apple stack plus a timing-leakage test.}

@@ -1,0 +1,55 @@
+\section{Design and Implementation}
+
+\subsection{Threat Model and Scope}
+
+The network is honest but slow. A passive observer sees message sizes and
+timing, not plaintext. The server that relays the handshake follows the
+protocol. A malicious group member and a compromised endpoint are out of
+scope. The goal is latency and cost, not a new security proof.
+
+\subsection{Harness}
+
+All three protocols use one transport interface. The interface measures the
+time and the bytes at each step. A link model applies delay, bandwidth, and
+loss. A single clock records the start and the end of each session.
+Figure~\ref{fig:harness} shows the path.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=6mm]
+  \node[client, minimum width=34mm] (proto) {Protocol\\
+    \footnotesize Sender Keys, MLS, PQ-MLS};
+  \node[server, below=of proto, minimum width=34mm] (transport) {Transport\\
+    \footnotesize one UDP interface};
+  \node[storage, below=of transport, minimum width=34mm] (link) {Link model\\
+    \footnotesize delay, rate, loss};
+  \node[box, below=of link, minimum width=34mm] (members) {Group\\
+    \footnotesize 2 to 64 members};
+  \draw[flow] (proto) -- (transport);
+  \draw[flow] (transport) -- (link);
+  \draw[flow] (link) -- (members);
+\end{tikzpicture}
+\caption{One harness for three protocols. The link model is the only
+difference between the LAN, EDGE, and NB-IoT runs.}
+\label{fig:harness}
+\end{figure}
+
+\subsection{Protocols}
+
+Sender Keys uses X25519 for the pairwise channel and HKDF-SHA256 for the chain
+key. MLS uses OpenMLS~\cite{openmls} with the X25519 and AES-128-GCM
+ciphersuite. The PQ prototype adds an ML-KEM-768 encapsulation to the Welcome
+message. We label it a prototype in every table.
+
+\subsection{Link Model}
+
+The model has three parameters: one-way delay, bandwidth, and loss. It queues
+each packet, applies the delay, drains the queue at the configured rate, and
+drops a packet with the configured probability. We validate one cell against
+\texttt{tc netem} and report the difference.
+
+\subsection{Metrics}
+
+The primary metric is setup latency, from the first byte to the last member
+ready. The secondary metrics are bytes per member, round trips, CPU time, and
+rekey time after one join and one leave. Each cell runs 20 times.

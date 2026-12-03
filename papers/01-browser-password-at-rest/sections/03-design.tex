@@ -1,0 +1,52 @@
+\section{Design and Implementation}
+
+\subsection{Threat Model}
+
+We define two adversaries. Both run as the logged-in user. They differ in what
+they do with that access.
+
+\textbf{T1, file-copy adversary.} The adversary reads every file that the user
+can read and calls every API that the user can call, including DPAPI. It does
+not write into another process. This is the adversary that encryption at rest
+is designed to slow down. Our harness models T1.
+
+\textbf{T2, same-user injector.} The adversary also writes into a process that
+runs as the same user. It can inject code into Chrome, read Chrome's memory,
+or call the elevation service from inside the Chrome process. This is the
+LummaC2 model from Section II. Our harness does not model T2, because running
+malware is out of scope and unsafe. Section IV uses published analyses as the
+evidence for T2.
+
+Neither adversary has administrator rights, changes the boot chain, or uses a
+kernel or hardware attack. A remote attacker who never runs code on the host is
+out of scope.
+
+\subsection{Harness}
+
+The harness has three modes. The \texttt{inspect} mode lists the profile files
+and reports the protection scheme. The \texttt{recover} mode turns the stored
+ciphertext into a plaintext credential with the documented API. The
+\texttt{verify} mode compares the result with the canary list. The harness
+refuses a path outside its own test profile and contains no network code.
+Figure~\ref{fig:architecture} shows the measurement path for T1.
+
+\input{figures/architecture}
+
+\subsection{Canary Profile}
+
+The generator creates 20 accounts on a local test page. Each account has a
+random 20-character password. The generator stores the seed and the expected
+list in \texttt{data/canary.json}. The browser imports the list through its
+normal password import path. No credential leaves the machine.
+
+\subsection{Timing and Safety}
+
+The harness records four timestamps: process start, profile open, first
+plaintext credential, and last plaintext credential. It repeats each cell
+three times with a fresh profile. The reported time is the median over the
+three runs.
+
+The tool stays on the defensive side of the threat model. It does not accept a
+remote host, it does not enumerate a profile that it did not create, and it
+does not inject code into the browser. A real infostealer may inject code, so
+the measured T1 time is a lower bound for T2.

@@ -1,0 +1,33 @@
+\section{Background}
+
+\subsection{Sender Keys}
+
+Sender Keys is a group-messaging design. Each member creates a symmetric chain
+key for its own messages and sends that key to every other member over an
+existing pairwise channel~\cite{chase2020}. A message then needs one
+group-level encryption, not one ciphertext per recipient. The cost is the
+pairwise distribution: O(n) messages per sender per epoch. A new member needs a
+new sender key from each member, and the design does not give post-compromise
+security for the group.
+
+\subsection{Messaging Layer Security}
+
+MLS is an IETF standard for group key establishment~\cite{rfc9420}. Members
+agree on an epoch secret through a tree of keys. A commit changes the tree in
+O(log n) operations. A Welcome message brings a new member into the current
+epoch. MLS gives forward secrecy and post-compromise security, and it works
+asynchronously. The price is more protocol state and at least two round trips
+for a new group.
+
+\subsection{Post-Quantum MLS}
+
+ML-KEM is the NIST key-encapsulation standard~\cite{fips203}. A PQ-hybrid MLS
+adds an ML-KEM encapsulation to the Welcome path and mixes the shared secret
+into the epoch secret with a key-derivation function. This paper uses a
+prototype, not a standardized MLS ciphersuite.
+
+\subsection{Related Work}
+
+\todo{Add three to five prior measurements: MLS performance, Signal group
+messaging, and PQ TLS handshakes on slow links. End with one sentence that
+states the gap: no measured comparison on a 25 kbps link with 1.5 s RTT.}

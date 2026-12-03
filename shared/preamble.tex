@@ -1,0 +1,81 @@
+% Shared preamble for the three IF4020 papers.
+% Include this file after \documentclass[10pt,conference]{IEEEtran}.
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{threeparttable}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{url}
+\usepackage{siunitx}
+\usepackage{microtype}
+
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc,patterns}
+
+% Okabe-Ito palette. Colorblind safe.
+\definecolor{okblack}{HTML}{000000}
+\definecolor{okorange}{HTML}{E69F00}
+\definecolor{oksky}{HTML}{56B4E9}
+\definecolor{okgreen}{HTML}{009E73}
+\definecolor{okyellow}{HTML}{F0E442}
+\definecolor{okblue}{HTML}{0072B2}
+\definecolor{okvermillion}{HTML}{D55E00}
+\definecolor{okpurple}{HTML}{CC79A7}
+\definecolor{okgrey}{HTML}{999999}
+
+% Shared TikZ styles. Keep labels in the same terms as the body text.
+\tikzset{
+  box/.style={
+    draw=okblack, rounded corners=2pt, line width=0.6pt,
+    align=center, font=\footnotesize, inner sep=4pt, minimum height=8mm
+  },
+  client/.style={box, fill=oksky!18},
+  server/.style={box, fill=okorange!22},
+  storage/.style={box, fill=okgreen!18},
+  adversary/.style={box, fill=okvermillion!18, dashed},
+  flow/.style={-{Latex[length=2mm]}, line width=0.7pt, draw=okblack},
+  dataflow/.style={-{Latex[length=2mm]}, line width=0.7pt, draw=okblue},
+  controlflow/.style={-{Latex[length=2mm]}, line width=0.7pt, draw=okblack, dashed},
+  note/.style={font=\scriptsize, align=left, text=okblack}
+}
+
+% Footer required by the course template.
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[CO,CE]{\footnotesize Makalah IF4020 Kriptografi, Semester I Tahun 2026/2027}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[CO,CE]{\footnotesize Makalah IF4020 Kriptografi, Semester I Tahun 2026/2027}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\fancypagestyle{empty}{%
+  \fancyhf{}%
+  \fancyfoot[CO,CE]{\footnotesize Makalah IF4020 Kriptografi, Semester I Tahun 2026/2027}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+\AtBeginDocument{\thispagestyle{fancy}}
+
+% Links. Keep them black in print.
+\usepackage[hidelinks]{hyperref}
+
+% Small helpers.
+\newcommand{\tabnote}[1]{\begin{tablenotes}\footnotesize\item #1\end{tablenotes}}
+\newcommand{\figsource}[1]{\par\smallskip\footnotesize Source: #1}
+\newcommand{\todo}[1]{\textcolor{okvermillion}{[TODO: #1]}}

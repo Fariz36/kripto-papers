@@ -1,0 +1,30 @@
+\section{Introduction}
+
+A phone can check an incoming number against a fraud list. The simple design
+sends the number to a server and asks for a label. That design reveals the
+caller's number and the user's interest to the server, the network, and anyone
+who keeps a log. A private design answers the question without learning the number.
+
+Apple's Live Caller ID Lookup uses homomorphic encryption (HE) and keyword
+private information retrieval (PIR) for this task. Apple published an example
+service and the underlying Swift library~\cite{apple_pir,apple_he}. The design
+hides the queried number from the server. It does not hide the query time, the
+client address, or the query rate.
+
+This paper measures the cost and the remaining leakage on a Linux machine. We
+ask three questions.
+\begin{description}
+\item[RQ1] How do query latency, response size, and memory scale with the
+database size and the shard count?
+\item[RQ2] What does the server learn under the protocol, and what does it not
+learn?
+\item[RQ3] Where is the privacy-cost frontier between a plaintext lookup, a
+hash-bucket lookup, trivial PIR, and Apple keyword PIR?
+\end{description}
+
+The contributions are an independent measurement of the open Apple stack, a
+cost breakdown by protocol step, and a timing test that shows whether repeated
+queries are linkable.
+
+\todo{Add the main findings with numbers after the experiments. State what the
+paper does not cover: a phone, a malicious client, and a production service.}
