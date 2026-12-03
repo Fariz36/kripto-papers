@@ -1,0 +1,11 @@
+{
+  "os": "Windows 11 24H2 build 26100",
+  "cpu": "fill in",
+  "ram_gib": 16,
+  "chrome": "fill in",
+  "firefox": "fill in",
+  "python": "3.12.x",
+  "abe_policy": "1",
+  "run_date": "2026-12-00",
+  "notes": "One Windows build, dedicated local user pwtest, five runs per cell."
+}

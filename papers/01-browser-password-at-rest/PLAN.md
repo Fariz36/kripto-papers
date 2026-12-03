@@ -20,34 +20,37 @@ scraping. ABE raises the cost. It is not sufficient.
 | T1: file copy | Reads profile files, calls DPAPI as the user | Yes, for v20 data |
 | T2: same-user injector | Injects into Chrome or reads its memory | No, per published analyses |
 
-Our harness measures T1. T2 is covered by a case study of published malware
+The harness measures T1. T2 is covered by a case study of published malware
 analyses. We do not run LummaC2.
 
 ## Experiment
 
 | Item | Choice |
 |---|---|
-| Browsers | Chrome (ABE), Chromium 126 (no ABE), Firefox |
-| Firefox mode | no Primary Password, Primary Password |
+| Browser | Chrome stable, with ABE on and off |
+| ABE off | `ApplicationBoundEncryptionEnabled = 0` policy, fresh profile |
+| Browser | Firefox stable, with and without a Primary Password |
 | Credentials | 20 canary logins per profile |
-| Runs | 3 fresh profiles per cell |
-| Machine | Windows 11 VM, 8 GB RAM, 4 cores |
-| Timer | Python `time.perf_counter()` around each step |
+| Runs | 5 fresh profiles per cell |
+| Machine | Windows 11, dedicated local user `pwtest` |
+| Timer | Python `time.perf_counter()` inside the harness |
 
-The minimum matrix is 3 browsers x 2 conditions x 3 runs = 18 runs.
+Four cells, five runs each, 20 runs total.
 
 ## Method
 
-1. Snapshot a clean Windows VM.
-2. Install one browser and create a fresh profile.
-3. Import 20 canary logins from a local test page.
-4. Close the browser.
-5. Run the harness: `inspect`, then `recover`, then `verify`.
-6. Record success, time to first credential, time to all credentials, and the
-   number of files read.
-7. Restore the snapshot and repeat.
+1. Create the `pwtest` user. Install Chrome and Firefox.
+2. With ABE on, create the `chrome-abe-on` profile. Import 20 canaries.
+3. Run `inspect`. It must show `v20` rows. Run five recoveries.
+4. Set the ABE policy to `0`. Restart Chrome. Create `chrome-abe-off`.
+5. Run `inspect`. It must show `v10` rows. Run five recoveries.
+6. Restore the ABE policy to `1`.
+7. Create `firefox-no-pp`. Import 20 canaries. Run five recoveries.
+8. Set a Primary Password. Run five recoveries.
+9. Summarize with `scripts/analyze.py`.
 
-The harness only opens the profile it created. It has no network code.
+The harness only opens the profile it created. It has no network code and no
+ABE bypass.
 
 ## Case study: LummaC2 and ABE
 
@@ -64,15 +67,16 @@ Use published analyses, not live malware:
 - Unit 42 (June 2025): a low-privileged padding oracle against the elevation
   service decrypts the outer DPAPI layer (CVE-2025-34091, about 16 hours).
 
-Output: Table III compares the techniques and the privilege they need. The
-analysis states the lesson: ABE changes the attack from file copy to code
-injection or memory scraping. It does not remove the risk.
+Output: Table III compares the techniques. The analysis states the lesson: ABE
+changes the attack from file copy to code injection or memory scraping. It does
+not remove the risk.
 
 ## Output
 
 - Table I: test environment.
 - Table II: recovery matrix from our runs.
 - Table III: published ABE bypasses.
+- Table IV: cost of ABE and Primary Password for T1.
 - Fig. 1: measurement path (TikZ).
 - Section 4.4: limitations (one Windows build, documented APIs only, no
   malware execution).
@@ -86,15 +90,17 @@ injection or memory scraping. It does not remove the risk.
 
 ## Risks
 
-- ABE may not run in the VM. If so, report the pre-ABE result and say that ABE
-  is untested in our harness. The case study still stands.
-- Firefox may need a display for the Primary Password prompt. If so, test it
-  manually and record the result.
+- Chrome may store passwords as `v10` even with ABE on. If `inspect` shows
+  `v20_rows: 0`, record the result and stop. Do not change the claim.
+- The ABE policy may not apply. Check with `reg query` and a fresh profile.
+- Firefox may need a display for the Primary Password prompt. Use the normal
+  desktop session.
+- Windows Defender may flag the harness. Add a VM or test-user exclusion.
 
 ## Timeline
 
 - 5 Dec: harness and canary generator.
-- 7 Dec: Chrome and Chromium runs.
+- 7 Dec: Chrome ABE-on and ABE-off runs.
 - 9 Dec: Firefox runs.
 - 11 Dec: tables and figure.
 - 13 Dec: full draft.

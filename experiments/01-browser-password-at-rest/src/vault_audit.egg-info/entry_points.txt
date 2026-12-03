@@ -1,0 +1,2 @@
+[console_scripts]
+vault-audit = vault_audit.__main__:main

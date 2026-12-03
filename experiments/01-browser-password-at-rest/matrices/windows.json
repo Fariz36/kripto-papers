@@ -1,0 +1,28 @@
+{
+  "cells": [
+    {
+      "name": "chrome-abe-on",
+      "browser": "chrome",
+      "profile": "chrome-abe-on",
+      "runs": 5
+    },
+    {
+      "name": "chrome-abe-off",
+      "browser": "chrome",
+      "profile": "chrome-abe-off",
+      "runs": 5
+    },
+    {
+      "name": "firefox-no-pp",
+      "browser": "firefox",
+      "profile": "firefox-no-pp",
+      "runs": 5
+    },
+    {
+      "name": "firefox-pp",
+      "browser": "firefox",
+      "profile": "firefox-pp",
+      "runs": 5
+    }
+  ]
+}

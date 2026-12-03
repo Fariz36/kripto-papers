@@ -23,11 +23,12 @@ out of scope.
 
 \subsection{Harness}
 
-The harness has three modes. The \texttt{inspect} mode lists the profile files
-and reports the protection scheme. The \texttt{recover} mode turns the stored
-ciphertext into a plaintext credential with the documented API. The
-\texttt{verify} mode compares the result with the canary list. The harness
-refuses a path outside its own test profile and contains no network code.
+The harness has three commands. The \texttt{inspect} command lists the profile
+files and reports the protection scheme. The \texttt{recover} command turns the
+stored ciphertext into a plaintext credential with the documented API, then
+compares it with the canary list in memory. The \texttt{report} command turns
+the JSON results into a table and a figure. The harness refuses a path outside
+its own test profile and contains no network code.
 Figure~\ref{fig:architecture} shows the measurement path for T1.
 
 \input{figures/architecture}

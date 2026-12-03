@@ -93,7 +93,7 @@ the PDF.
 
 | Paper | Skeleton | Experiment | Draft |
 |---|---|---|---|
-| 1 | done | not started | not started |
+| 1 | done | harness done, Windows run pending | not started |
 | 2 | done | not started | not started |
 | 3 | done | not started | not started |
 

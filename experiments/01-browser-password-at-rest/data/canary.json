@@ -1,0 +1,107 @@
+{
+  "seed": 20261203,
+  "url": "http://127.0.0.1:8000/",
+  "count": 20,
+  "credentials": [
+    {
+      "username": "canary01",
+      "password": "qfwNINk*Uql&24t2Nw)I",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary02",
+      "password": ")4^qYeY%7e5a_4vML_GJ",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary03",
+      "password": "QH1ip3xoMlPuLK7fj-c!",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary04",
+      "password": "1okaC+Y@rC0Xu@M^Ajve",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary05",
+      "password": "(qvQAMyA=nxc=qPBQG&Y",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary06",
+      "password": "#2@OxTSFej$9ftmSi7hr",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary07",
+      "password": "=h#M!2VG&cv%dsvPn!+=",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary08",
+      "password": "+B(L#atfp!Y%LiK(w$P3",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary09",
+      "password": "NjO@bL9p!mH6z9L$yJ68",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary10",
+      "password": "1ibiBHmPV@ga+#8)#O$o",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary11",
+      "password": "P1U@gi-YizYpDEKt4wdT",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary12",
+      "password": "l4&w=xEv4+nW*5lx!6uF",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary13",
+      "password": "Vv=0(8@SY#j&=STF_ob+",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary14",
+      "password": "wjYgj-rxb9M@L)oD%OGs",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary15",
+      "password": "RZO=yWYKO&tTKWIpiF!B",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary16",
+      "password": "axm)-tQSW&Y%gLLwhVjT",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary17",
+      "password": "wQ!2Az*eKjxu=VPQD4xy",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary18",
+      "password": "_!TymlGCsc=HFa=^veEA",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary19",
+      "password": "@52B43cir#mXbsG8DEmc",
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "username": "canary20",
+      "password": "QBvvsTBQLY1PtSFu5lbb",
+      "url": "http://127.0.0.1:8000/"
+    }
+  ]
+}
