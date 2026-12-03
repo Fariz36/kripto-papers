@@ -140,8 +140,9 @@ sample is a case study, not a population estimate.
 
 - The harness only opens a profile under `profiles/`.
 - The guard rejects `..`, symlinks, and absolute paths outside the root.
-- Before decrypting, the Chromium path checks that all 20 canary usernames are
-  present. If not, it returns `profile_not_canary` without calling DPAPI.
+- Before decrypting, the Chromium path checks that the profile contains exactly
+  the 20 canary usernames. If it contains a missing or an extra username, it
+  returns `profile_not_canary` without calling DPAPI.
 - The harness has no network code.
 - The repository contains no ABE bypass.
 - The experiment uses canary credentials only.

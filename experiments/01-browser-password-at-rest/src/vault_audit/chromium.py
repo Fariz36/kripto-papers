@@ -221,11 +221,13 @@ def recover(profile: Path, canary: dict[str, str]) -> dict:
         result["all_s"] = round(time.perf_counter() - started, 6)
         return result
 
-    present = {row.username for row in rows}
+    present = {row.username for row in rows if row.username}
     missing = set(canary) - present
-    if missing:
+    extra = present - set(canary)
+    if missing or extra:
         result["error"] = "profile_not_canary"
         result["missing_canaries"] = len(missing)
+        result["extra_rows"] = len(extra)
         result["all_s"] = round(time.perf_counter() - started, 6)
         return result
 

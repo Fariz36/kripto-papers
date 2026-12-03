@@ -78,3 +78,4 @@ def test_recover_refuses_non_canary_profile(tmp_path):
     result = chromium.recover(profile, {"canary01": "expected"})
     assert result["error"] == "profile_not_canary"
     assert result["missing_canaries"] == 1
+    assert result["extra_rows"] == 1
